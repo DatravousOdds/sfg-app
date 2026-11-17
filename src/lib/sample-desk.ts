@@ -7,6 +7,21 @@ export const sampleStrategy: Strategy = {
   volumeUsd: 50_000,
   priceAdjustmentRub: 0.03,
   moexLotUsd: MOEX_LOT_USD,
+  cryptoSymbol: "USDT/RUB",
+  moexSymbol: "USDRUBF",
+  orderTimeoutSec: 30,
+  positionTimeoutSec: 3600,
+  maxPositions: 1,
+  maxDrawdownPct: 1,
+  minBalanceReserve: 1.1,
+  moexMain: "10:00–18:45",
+  moexClearing: "18:45–19:05",
+  moexEvening: "19:05–23:50",
+  cryptoHours: "24 hours",
+  updateIntervalSec: 1,
+  highSpreadAlert: 2,
+  lowExecutionSec: 5,
+  positionStuckSec: 1800,
 };
 
 const quotes: Quote[] = [

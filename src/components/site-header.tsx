@@ -6,6 +6,7 @@ import { cn } from "cn";
 
 const links = [
   { href: "/", label: "Overview" },
+  { href: "/guide", label: "Guide" },
   { href: "/method", label: "Method" },
   { href: "/desk", label: "Desk" },
   { href: "/runbook", label: "Runbook" },

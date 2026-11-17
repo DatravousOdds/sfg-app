@@ -8,6 +8,21 @@ export type Strategy = {
   volumeUsd: number;
   priceAdjustmentRub: number;
   moexLotUsd: number;
+  cryptoSymbol: string;
+  moexSymbol: string;
+  orderTimeoutSec: number;
+  positionTimeoutSec: number;
+  maxPositions: number;
+  maxDrawdownPct: number;
+  minBalanceReserve: number;
+  moexMain: string;
+  moexClearing: string;
+  moexEvening: string;
+  cryptoHours: string;
+  updateIntervalSec: number;
+  highSpreadAlert: number;
+  lowExecutionSec: number;
+  positionStuckSec: number;
 };
 
 export type Quote = {

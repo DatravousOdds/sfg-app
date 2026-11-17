@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const items = [
-  { id: "tests", label: "The simplified test suite passes." },
-  { id: "config", label: "Strategy settings match the open, close, size, and price nudge you intend to run." },
-  { id: "keys", label: "Exchange credentials on the trading host are current." },
-  { id: "telegram", label: "The Telegram notice path is configured." },
-  { id: "backup", label: "A backup of the previous engine is stored." },
-  { id: "dry-run", label: "A dry run has covered at least 24 hours." },
-  { id: "risk", label: "Size limits and the single-position rule are confirmed." },
-  { id: "monitor", label: "Someone is watching the log marks for start, spread, done, watch, error, result, and stop." },
-  { id: "rollback", label: "A written rollback to the backup exists." },
+  { id: "tests", label: "All tests pass." },
+  { id: "config", label: "The config is checked and valid." },
+  { id: "keys", label: "API keys are current." },
+  { id: "telegram", label: "The Telegram bot is set up." },
+  { id: "backup", label: "The old system has a backup." },
+  { id: "dry-run", label: "Dry-run has run for at least 24 hours." },
+  { id: "risk", label: "Limits and risk parameters are checked." },
+  { id: "monitor", label: "Monitoring is set up." },
+  { id: "rollback", label: "A rollback plan exists." },
 ];
 
 const storageKey = "sdfd-runbook";

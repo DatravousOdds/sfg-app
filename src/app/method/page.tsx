@@ -29,9 +29,9 @@ export default function MethodPage() {
         <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">Method</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">Two quotes, then the larger one.</h1>
         <p className="mt-4 text-lg leading-8 text-muted-foreground">
-          The old spread mixed both venues into a single max-over-min ratio. The
-          simplified rule prices each direction on its own and keeps the one that
-          pays.
+          Direction A prices the USDT/RUB bid against the USDRUBF ask. Direction B
+          prices the USDRUBF bid against the USDT/RUB ask. The book keeps the
+          larger positive one.
         </p>
       </div>
 

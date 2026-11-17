@@ -13,7 +13,7 @@ import type {
 } from "@/lib/types";
 
 const SAMPLE_WARNING =
-  "Supabase is not connected, so this is the sample session from the morning of November 17, 2026.";
+  "Supabase is not connected. Settings are the simplified config, and the tape is an illustration of those rules from the morning of November 17, 2026.";
 
 const READ_WARNING =
   "Supabase could not be read, so the desk is showing the sample session instead.";
@@ -48,6 +48,10 @@ function num(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+function text(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.length > 0 ? value : fallback;
+}
+
 function mapStrategy(row: Record<string, unknown> | null): Strategy {
   if (!row) return sampleStrategy;
   return {
@@ -56,6 +60,21 @@ function mapStrategy(row: Record<string, unknown> | null): Strategy {
     volumeUsd: num(row.volume_usd, sampleStrategy.volumeUsd),
     priceAdjustmentRub: num(row.price_adjustment_rub, sampleStrategy.priceAdjustmentRub),
     moexLotUsd: num(row.moex_lot_usd, sampleStrategy.moexLotUsd),
+    cryptoSymbol: text(row.crypto_symbol, sampleStrategy.cryptoSymbol),
+    moexSymbol: text(row.moex_symbol, sampleStrategy.moexSymbol),
+    orderTimeoutSec: num(row.order_timeout_sec, sampleStrategy.orderTimeoutSec),
+    positionTimeoutSec: num(row.position_timeout_sec, sampleStrategy.positionTimeoutSec),
+    maxPositions: num(row.max_positions, sampleStrategy.maxPositions),
+    maxDrawdownPct: num(row.max_drawdown_pct, sampleStrategy.maxDrawdownPct),
+    minBalanceReserve: num(row.min_balance_reserve, sampleStrategy.minBalanceReserve),
+    moexMain: text(row.moex_main, sampleStrategy.moexMain),
+    moexClearing: text(row.moex_clearing, sampleStrategy.moexClearing),
+    moexEvening: text(row.moex_evening, sampleStrategy.moexEvening),
+    cryptoHours: text(row.crypto_hours, sampleStrategy.cryptoHours),
+    updateIntervalSec: num(row.update_interval_sec, sampleStrategy.updateIntervalSec),
+    highSpreadAlert: num(row.high_spread_alert, sampleStrategy.highSpreadAlert),
+    lowExecutionSec: num(row.low_execution_sec, sampleStrategy.lowExecutionSec),
+    positionStuckSec: num(row.position_stuck_sec, sampleStrategy.positionStuckSec),
   };
 }
 

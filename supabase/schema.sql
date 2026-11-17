@@ -7,8 +7,39 @@ create table if not exists strategy_settings (
   spread_close_pct numeric not null default 0.3,
   volume_usd numeric not null default 50000,
   price_adjustment_rub numeric not null default 0.03,
-  moex_lot_usd numeric not null default 1000
+  moex_lot_usd numeric not null default 1000,
+  crypto_symbol text not null default 'USDT/RUB',
+  moex_symbol text not null default 'USDRUBF',
+  order_timeout_sec integer not null default 30,
+  position_timeout_sec integer not null default 3600,
+  max_positions integer not null default 1,
+  max_drawdown_pct numeric not null default 1.0,
+  min_balance_reserve numeric not null default 1.1,
+  moex_main text not null default '10:00–18:45',
+  moex_clearing text not null default '18:45–19:05',
+  moex_evening text not null default '19:05–23:50',
+  crypto_hours text not null default '24 hours',
+  update_interval_sec integer not null default 1,
+  high_spread_alert numeric not null default 2.0,
+  low_execution_sec integer not null default 5,
+  position_stuck_sec integer not null default 1800
 );
+
+alter table strategy_settings add column if not exists crypto_symbol text not null default 'USDT/RUB';
+alter table strategy_settings add column if not exists moex_symbol text not null default 'USDRUBF';
+alter table strategy_settings add column if not exists order_timeout_sec integer not null default 30;
+alter table strategy_settings add column if not exists position_timeout_sec integer not null default 3600;
+alter table strategy_settings add column if not exists max_positions integer not null default 1;
+alter table strategy_settings add column if not exists max_drawdown_pct numeric not null default 1.0;
+alter table strategy_settings add column if not exists min_balance_reserve numeric not null default 1.1;
+alter table strategy_settings add column if not exists moex_main text not null default '10:00–18:45';
+alter table strategy_settings add column if not exists moex_clearing text not null default '18:45–19:05';
+alter table strategy_settings add column if not exists moex_evening text not null default '19:05–23:50';
+alter table strategy_settings add column if not exists crypto_hours text not null default '24 hours';
+alter table strategy_settings add column if not exists update_interval_sec integer not null default 1;
+alter table strategy_settings add column if not exists high_spread_alert numeric not null default 2.0;
+alter table strategy_settings add column if not exists low_execution_sec integer not null default 5;
+alter table strategy_settings add column if not exists position_stuck_sec integer not null default 1800;
 
 create table if not exists spread_snapshots (
   id text primary key,

@@ -55,19 +55,19 @@ export default function HomePage() {
             One spread. One position. Fixed rules.
           </h1>
           <p className="max-w-xl text-lg leading-8 text-muted-foreground">
-            SDFD Desk is the operator view of the rebuilt crypto–MOEX book. The
-            old engine hid the spread inside a long calculation. This one shows
-            both directions and acts on the larger positive number.
+            The simplified book prices USDT/RUB against the MOEX future USDRUBF.
+            It keeps one position, opens at 1.0%, closes at 0.3%, and sizes every
+            decision at $50,000.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/desk">
-                Open the desk
+              <Link href="/guide">
+                Follow the guide
                 <ArrowRight />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/method">See the formula</Link>
+              <Link href="/desk">Open the desk</Link>
             </Button>
           </div>
         </div>

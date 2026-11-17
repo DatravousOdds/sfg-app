@@ -16,7 +16,7 @@ import {
   formatUsd,
   positionAction,
 } from "@/lib/spread";
-import type { DeskPayload, LogLevel } from "@/lib/types";
+import type { DeskPayload, LogLevel, Strategy } from "@/lib/types";
 
 const levelCopy: Record<LogLevel, string> = {
   start: "Start",
@@ -27,6 +27,71 @@ const levelCopy: Record<LogLevel, string> = {
   pnl: "Result",
   stop: "Stop",
 };
+
+function Settings({ strategy }: { strategy: Strategy }) {
+  const groups = [
+    {
+      title: "Strategy",
+      rows: [
+        ["Pair", `${strategy.cryptoSymbol} against ${strategy.moexSymbol}`],
+        ["Open", `${strategy.spreadOpenPct.toFixed(1)}%`],
+        ["Close", `${strategy.spreadClosePct.toFixed(1)}%`],
+        ["Size", formatUsd(strategy.volumeUsd)],
+        ["Price nudge", `${strategy.priceAdjustmentRub.toFixed(2)} RUB`],
+        ["Order timeout", `${strategy.orderTimeoutSec}s`],
+        ["Position timeout", `${Math.round(strategy.positionTimeoutSec / 60)} min`],
+      ],
+    },
+    {
+      title: "Risk",
+      rows: [
+        ["Positions", String(strategy.maxPositions)],
+        ["Max drawdown", `${strategy.maxDrawdownPct.toFixed(1)}%`],
+        ["Balance reserve", `${strategy.minBalanceReserve.toFixed(1)}×`],
+        ["MOEX lot", formatUsd(strategy.moexLotUsd)],
+        ["Lots at full size", String(strategy.volumeUsd / strategy.moexLotUsd)],
+      ],
+    },
+    {
+      title: "MOEX session, Moscow",
+      rows: [
+        ["Main", strategy.moexMain],
+        ["Clearing, no trading", strategy.moexClearing],
+        ["Evening", strategy.moexEvening],
+        ["Crypto", strategy.cryptoHours],
+      ],
+    },
+    {
+      title: "Watch",
+      rows: [
+        ["Refresh", `${strategy.updateIntervalSec}s`],
+        ["High spread", `${strategy.highSpreadAlert.toFixed(1)}%`],
+        ["Slow fill", `${strategy.lowExecutionSec}s`],
+        ["Stuck position", `${Math.round(strategy.positionStuckSec / 60)} min`],
+      ],
+    },
+  ];
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {groups.map((group) => (
+        <Card key={group.title}>
+          <CardHeader>
+            <CardTitle>{group.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            {group.rows.map(([label, value]) => (
+              <p key={label} className="flex items-baseline justify-between gap-4">
+                <span className="text-muted-foreground">{label}</span>
+                <span className="text-right font-medium">{value}</span>
+              </p>
+            ))}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 function Spark({ values }: { values: number[] }) {
   if (values.length < 2) return null;
@@ -64,6 +129,8 @@ export function DeskView({ data }: { data: DeskPayload }) {
 
   return (
     <div className="grid gap-6">
+      <Settings strategy={data.strategy} />
+
       {data.warning ? (
         <p className="rounded-xl border border-border bg-accent px-4 py-3 text-sm text-accent-foreground" role="status">
           {data.warning}
@@ -144,9 +211,8 @@ export function DeskView({ data }: { data: DeskPayload }) {
                   {data.position.entrySpread != null ? formatPct(data.position.entrySpread) : "—"}
                 </p>
                 <p className="border-t border-border pt-3 text-muted-foreground">
-                  Open {data.strategy.spreadOpenPct.toFixed(1)}% · Close {data.strategy.spreadClosePct.toFixed(1)}% ·{" "}
-                  {formatUsd(data.strategy.volumeUsd)} · nudge {data.strategy.priceAdjustmentRub.toFixed(2)} RUB · lot{" "}
-                  {formatUsd(data.strategy.moexLotUsd)}
+                  {data.strategy.cryptoSymbol} / {data.strategy.moexSymbol} · open {data.strategy.spreadOpenPct.toFixed(1)}% · close{" "}
+                  {data.strategy.spreadClosePct.toFixed(1)}% · {formatUsd(data.strategy.volumeUsd)}
                 </p>
               </CardContent>
             </Card>

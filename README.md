@@ -1,8 +1,8 @@
 # SDFD Desk
 
-A small operator site for the simplified crypto–MOEX arbitrage rules: two spread directions, one position, and fixed open, close, and size levels.
+The website for the simplified SDFD developer guide. The book is USDT/RUB against the MOEX future USDRUBF: two spread directions, one position, open at 1.0%, close at 0.3%, size $50,000.
 
-The desk displays quotes and a log. It does not place orders.
+The desk displays those settings, quotes, and a log. It does not place orders.
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL Next prints. The pages are Overview, Method, Desk, and Runbook.
+Open the local URL Next prints. The pages follow the guide: Overview, Guide, Method, Desk, and Runbook.
 
 Without Supabase credentials the Desk shows a labeled sample session from the morning of November 17, 2026 (Central Time).
 
@@ -23,7 +23,7 @@ Without Supabase credentials the Desk shows a labeled sample session from the mo
 
 The site reads:
 
-- `strategy_settings` — open percent, close percent, volume, ruble nudge, MOEX lot size
+- `strategy_settings` — the simplified config: thresholds, size, nudge, lot, symbols, timeouts, risk, Moscow session hours, and watch levels
 - `spread_snapshots` — bid and ask on each venue
 - `positions` — the single open book, if any
 - `activity_log` — start, spread, done, watch, error, result, stop

@@ -20,8 +20,9 @@ export default function DeskPage() {
         <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">Desk</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">The book, as of the last quote.</h1>
         <p className="mt-4 text-lg leading-8 text-muted-foreground">
-          Snapshots, the single position, and the log come from Supabase. With
-          no project connected, the page shows a labeled sample session.
+          The settings are the simplified config: USDT/RUB, USDRUBF, one position,
+          and the fixed thresholds. Quotes and the log come from Supabase, or from
+          a labeled illustration of those rules.
         </p>
       </div>
       <Suspense fallback={<DeskSkeleton />}>
