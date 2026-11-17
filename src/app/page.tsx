@@ -1,166 +1,164 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import Image from "next/image";
+import { FreightMap } from "@/components/freight-map";
+import { QuoteForm } from "@/components/quote-form";
 
-const shifts = [
-  {
-    title: "One formula",
-    before: "A multi-leg spread with hedges folded into the number.",
-    after: "Two directions. Keep the larger one.",
-  },
-  {
-    title: "One position",
-    before: "Several positions open at once.",
-    after: "Flat, or a single open book.",
-  },
-  {
-    title: "Fixed rules",
-    before: "Thresholds that moved with the session.",
-    after: "Open at 1.0%. Close at 0.3%. Size $50,000.",
-  },
-  {
-    title: "A straight line",
-    before: "A state machine.",
-    after: "If flat and wide, open. If open and tight, close.",
-  },
+const services = [
+  ["01", "Dedicated box trucks", "Arrange dedicated box truck service for palletized freight, local deliveries, and recurring routes."],
+  ["02", "Dry vans", "Coordinate enclosed trailer transportation for general freight across local, regional, and long-distance routes."],
+  ["03", "Flatbeds", "Find open-deck options for building materials, equipment, and freight that needs flexible loading access."],
+  ["04", "Trailer rentals", "Discuss short-term trailer needs, including equipment type, location, and the rental period that fits your plans."],
+  ["05", "Trailer leasing", "Explore longer-term trailer arrangements for ongoing projects and changing business needs."],
+  ["06", "Power-only moves", "Arrange a tractor and driver when you already have a trailer that needs to move."],
 ];
 
-const metrics = [
-  ["Spread math", "~50 ms", "~10 ms", "5× faster"],
-  ["Memory", "~200 MB", "~50 MB", "4× lighter"],
-  ["Code shape", "Quadratic", "Linear", "One pass"],
-  ["Lines", "2,000+", "500", "75% less"],
-  ["Time to learn", "2 days", "2 hours", "An afternoon"],
-];
+const reviewHref =
+  "mailto:info@strategicfreights.com?subject=Customer%20Review%20-%20Strategic%20Freight%20Group&body=Hello%20Strategic%20Freight%20Group%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20share%20feedback%20about%20my%20experience.%0D%0A%0D%0AName%3A%20%0D%0ACompany%20%28optional%29%3A%20%0D%0AService%20used%3A%20%0D%0ARating%20%281%20to%205%29%3A%20%0D%0A%0D%0AMy%20review%3A%20%0D%0A%0D%0AMay%20you%20publish%20my%20review%20on%20your%20website%3F%20%28Yes%20%2F%20No%29%3A%20%0D%0AName%20or%20company%20you%20may%20display%20with%20it%3A%20";
+
+const careersHref =
+  "mailto:info@strategicfreights.com?subject=Careers%20-%20Join%20the%20Strategic%20Freight%20Group%20Team&body=Hello%20Strategic%20Freight%20Group%2C%0D%0A%0D%0AI%E2%80%99m%20interested%20in%20joining%20your%20team.%0D%0A%0D%0AName%3A%20%0D%0APhone%20number%3A%20%0D%0ALocation%3A%20%0D%0ARole%20or%20area%20of%20interest%3A%20%0D%0ARelevant%20experience%3A%20%0D%0AAvailability%3A%20%0D%0A%0D%0AA%20little%20about%20me%3A%20";
+
+function Arrow() {
+  return (
+    <svg className="arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M4 12l8-8M5 4h7v7" />
+    </svg>
+  );
+}
 
 export default function HomePage() {
   return (
-    <main>
-      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.3fr_0.9fr] lg:py-20">
-        <div className="flex flex-col justify-center gap-6">
-          <Badge variant="secondary" className="h-7 w-fit px-3 tracking-wide uppercase">
-            Simplified arbitrage
-          </Badge>
-          <h1 className="max-w-xl text-5xl leading-[1.05] text-balance sm:text-6xl">
-            One spread. One position. Fixed rules.
-          </h1>
-          <p className="max-w-xl text-lg leading-8 text-muted-foreground">
-            The simplified book prices USDT/RUB against the MOEX future USDRUBF.
-            It keeps one position, opens at 1.0%, closes at 0.3%, and sizes every
-            decision at $50,000.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/guide">
-                Follow the guide
-                <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/desk">Open the desk</Link>
-            </Button>
-          </div>
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      <header>
+        <div className="shell header">
+          <a className="brand" href="#main">
+            <Image src="/logo.png" alt="" width={62} height={50} priority />
+            <span>
+              <strong>Strategic Freight Group</strong>
+              <small>Texas Freight Brokerage</small>
+            </span>
+          </a>
+          <nav aria-label="Main navigation">
+            <a href="#services">Services</a>
+            <a href="#process">How it works</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#careers">Careers</a>
+            <a className="nav-contact" href="#contact">Contact Us <Arrow /></a>
+          </nav>
         </div>
-        <Card className="self-center bg-primary text-primary-foreground ring-primary">
-          <CardHeader>
-            <CardTitle className="text-primary-foreground/80">The only comparison</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 font-mono text-sm leading-7">
-            <p>A = (crypto bid / MOEX ask − 1) × 100</p>
-            <p>B = (MOEX bid / crypto ask − 1) × 100</p>
-            <p className="border-t border-primary-foreground/20 pt-4 text-base">
-              Trade the max of A and B, and only when it is positive.
-            </p>
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="border-y border-border bg-card">
-        <div className="mx-auto grid w-full max-w-6xl gap-px bg-border sm:grid-cols-3">
-          {[
-            ["Open", "1.0%", "A new position starts at or above this spread."],
-            ["Close", "0.3%", "The open position ends at or below this spread."],
-            ["Size", "$50,000", "Every decision uses the same notional."],
-          ].map(([label, value, copy]) => (
-            <div key={label} className="bg-card px-6 py-8">
-              <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">{label}</p>
-              <p className="mt-2 font-mono text-3xl text-primary">{value}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{copy}</p>
+      </header>
+      <main id="main">
+        <section className="hero">
+          <div className="shell hero-grid">
+            <div className="hero-copy">
+              <p className="eyebrow"><span /> Freight brokerage · Texas</p>
+              <h1>Freight that fits<br /> <em>your schedule.</em></h1>
+              <p>Our team specializes in freight transportation across all 50 states. From our Texas base, we help shippers plan pickups, coordinate deliveries, and stay informed along the way.</p>
+              <div className="actions">
+                <a className="button primary" href="#contact">Request a Quote <Arrow /></a>
+                <a className="button secondary" href="#services">Explore services <span aria-hidden="true">↓</span></a>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="text-3xl">What the rewrite changed</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {shifts.map((item) => (
-            <Card key={item.title}>
-              <CardHeader>
-                <CardTitle>{item.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-3 text-sm leading-6">
-                <p>
-                  <span className="font-medium text-destructive">Before. </span>
-                  {item.before}
-                </p>
-                <p>
-                  <span className="font-medium text-primary">Now. </span>
-                  {item.after}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-3xl">Why the shorter book is the point</h2>
-            <p className="mt-2 max-w-2xl text-muted-foreground">
-              Fewer branches means a new person can read the rules before lunch
-              and a bad quote is easier to spot.
-            </p>
+            <FreightMap />
           </div>
-          <Button asChild variant="secondary">
-            <Link href="/runbook">Production checklist</Link>
-          </Button>
+        </section>
+
+        <section className="shell services section" id="services">
+          <div className="section-intro">
+            <p className="eyebrow">01 / Services</p>
+            <h2>Find the right fit<br />for your load.</h2>
+            <p>From freight transportation across all 50 states to trailer rentals and leasing, our team helps you find the right fit. Tell us what you need and when you need it.</p>
+          </div>
+          <div className="service-list">
+            {services.map(([number, title, copy]) => (
+              <article key={number}>
+                <span className="service-number">{number}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="process" id="process">
+          <div className="shell section">
+            <p className="eyebrow">02 / How it works</p>
+            <h2>From load details<br />to delivery.</h2>
+            <ol className="steps">
+              <li>
+                <span>01</span>
+                <h3>Share the details</h3>
+                <p>Send the pickup and delivery cities, dates, freight details, and any equipment or appointment requirements.</p>
+              </li>
+              <li>
+                <span>02</span>
+                <h3>Confirm the plan</h3>
+                <p>Review the equipment, schedule, stops, and rate with our team before the load moves.</p>
+              </li>
+              <li>
+                <span>03</span>
+                <h3>Close out delivery</h3>
+                <p>Stay in touch through delivery and confirm the paperwork needed to close out the load.</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section className="reviews" id="reviews" aria-labelledby="reviews-title">
+          <div className="shell section reviews-grid">
+            <div className="reviews-copy">
+              <p className="eyebrow">03 / Customer Feedback</p>
+              <h2 id="reviews-title">Customer Reviews</h2>
+              <p>Have we helped with a shipment or trailer arrangement? We’d love to hear about your experience. Your feedback helps us keep improving the service we provide.</p>
+            </div>
+            <div className="review-invitation">
+              <h3>Tell us how we did.</h3>
+              <p>Share a rating, the service we helped with, and what stood out to you.</p>
+              <a className="button primary" href={reviewHref}>Leave a Review <span aria-hidden="true">→</span></a>
+              <p className="review-note">Opens your email app. Please let us know whether we may feature your review on our website.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="shell section contact" id="contact">
+          <div className="contact-intro">
+            <p className="eyebrow">04 / Contact</p>
+            <h2>Request a Quote</h2>
+            <p>Tell us about your freight or trailer needs, and one of our agents will follow up promptly.</p>
+            <div className="contact-card">
+              <p className="eyebrow">Freight Brokerage Team</p>
+              <h3>Strategic Freight Group LLC</h3>
+              <p><a className="contact-email" href="mailto:info@strategicfreights.com">info@strategicfreights.com</a></p>
+              <a className="button primary" href="tel:+12144523026">Call (214) 452-3026 <Arrow /></a>
+            </div>
+          </div>
+          <QuoteForm />
+        </section>
+
+        <section className="careers" id="careers" aria-labelledby="careers-title">
+          <div className="shell section careers-grid">
+            <div className="careers-copy">
+              <p className="eyebrow">05 / Careers</p>
+              <h2 id="careers-title">Join Our Team</h2>
+              <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
+            </div>
+            <div className="careers-action">
+              <h3>Let’s grow together.</h3>
+              <p>Tell us about your experience and the type of role you’re looking for. Start a conversation about opportunities with our growing team.</p>
+              <a className="button primary" href={careersHref}>Join Our Team <span aria-hidden="true">→</span></a>
+              <p className="careers-note">Email your introduction and attach your résumé to info@strategicfreights.com.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <div className="shell footer">
+          <strong>Strategic Freight Group LLC</strong>
+          <a href="#main">Back to top ↑</a>
         </div>
-        <Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Measure</TableHead>
-                <TableHead>Old engine</TableHead>
-                <TableHead>Simplified desk</TableHead>
-                <TableHead>Change</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {metrics.map((row) => (
-                <TableRow key={row[0]}>
-                  {row.map((cell) => (
-                    <TableCell key={cell} className="font-medium">
-                      {cell}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-      </section>
-    </main>
+      </footer>
+    </>
   );
 }

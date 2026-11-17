@@ -1,47 +1,17 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Outfit } from "next/font/google";
-import { Suspense } from "react";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-});
-
-const plex = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex",
-});
-
 export const metadata: Metadata = {
-  title: {
-    default: "SDFD Desk",
-    template: "%s · SDFD Desk",
-  },
+  title: "Strategic Freight Group LLC | Texas Freight Brokerage",
   description:
-    "A plain desk for the simplified crypto and MOEX arbitrage rules: one spread, one position, fixed thresholds.",
+    "Strategic Freight Group LLC is a Texas-based freight brokerage serving all 50 states. Contact our team for a freight quote.",
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${outfit.variable} ${fraunces.variable} ${plex.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
-        <Suspense fallback={<div className="h-16 border-b border-border" />}>
-          <SiteHeader />
-        </Suspense>
-        {children}
-        <SiteFooter />
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }
