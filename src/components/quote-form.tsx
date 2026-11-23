@@ -13,7 +13,7 @@ const services = [
   "Other / help choosing",
 ];
 
-const inbox = "info@strategicfreights.com";
+const inbox = "info@shipsfg.com";
 
 export function QuoteForm() {
   const [draftHref, setDraftHref] = useState<string | null>(null);
