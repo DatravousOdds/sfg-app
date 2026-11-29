@@ -17,7 +17,6 @@ Submitting the form stores the request in the Supabase `quote_requests` table. I
 
 1. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor.
 2. Copy `.env.example` to `.env.local` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The key stays on the server.
-
-Without those values nothing is stored and every visitor gets the email draft. Failed saves are logged on the server.
-
 3. To get an email for each new quote, set `SHIPSFG_RESEND_API_KEY` and `OWNER_EMAIL`. Emails come from quotes@shipsfg.com, so shipsfg.com must stay verified in Resend. Replying to the email replies to the customer.
+
+Without the Supabase values nothing is stored and every visitor gets the email draft. Failed saves and failed emails are logged on the server.

@@ -41,6 +41,7 @@ export function QuoteForm() {
 
     setPending(true);
     setDraftHref(null);
+    setSaved(false);
     let stored = false;
     try {
       const result = await saveQuote(quote);
