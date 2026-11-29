@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { CareersSection } from "@/components/careers-section";
 import { ChatLauncher } from "@/components/chat-launcher";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
@@ -43,7 +42,7 @@ export default function HomePage() {
             <a href="#services">Services</a>
             <a href="#process">How it works</a>
             <a href="#reviews">Reviews</a>
-            <a href="#careers">Careers</a>
+            <a href="/careers">Careers</a>
             <a className="nav-contact" href="#contact">Contact Us <Arrow /></a>
           </nav>
         </div>
@@ -138,11 +137,21 @@ export default function HomePage() {
           <QuoteForm />
         </section>
 
-        <CareersSection>
-          <p className="eyebrow">05 / Careers</p>
-          <h2 id="careers-title">Join Our Team</h2>
-          <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
-        </CareersSection>
+        <section className="careers" id="careers" aria-labelledby="careers-title">
+          <svg className="careers-backdrop" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="M-20 90C300 60 520 170 800 130S1250 40 1460 80" />
+            <path d="M-20 300C400 330 900 250 1460 300" />
+            <path d="M700 -20C660 120 760 240 700 420" />
+          </svg>
+          <div className="shell section careers-band">
+            <div className="careers-copy">
+              <p className="eyebrow">05 / Careers</p>
+              <h2 id="careers-title">Join Our Team</h2>
+              <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
+            </div>
+            <a className="button primary" href="/careers">Apply now <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
       </main>
       <footer className={tawkSrc ? "has-chat" : undefined}>
         <div className="shell footer">
