@@ -91,10 +91,10 @@ type SavedQuote = {
 
 // The quote is already saved, so a failed email is logged, never shown to the visitor.
 async function emailOwner(quote: SavedQuote) {
-  const key = process.env.RESEND_API_KEY;
+  const key = process.env.SHIPSFG_RESEND_API_KEY;
   const to = process.env.OWNER_EMAIL;
   if (!key || !to) {
-    console.error("Quote email not sent: RESEND_API_KEY / OWNER_EMAIL are not set.");
+    console.error("Quote email not sent: SHIPSFG_RESEND_API_KEY / OWNER_EMAIL are not set.");
     return;
   }
 
@@ -117,7 +117,7 @@ async function emailOwner(quote: SavedQuote) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.QUOTE_EMAIL_FROM || "Strategic Freight Group <onboarding@resend.dev>",
+        from: "Strategic Freight Group <quotes@shipsfg.com>",
         to,
         reply_to: quote.email,
         subject: `New quote request: ${quote.service} - ${quote.name}`.replace(/\s+/g, " "),

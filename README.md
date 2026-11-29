@@ -20,4 +20,4 @@ Submitting the form stores the request in the Supabase `quote_requests` table. I
 
 Without those values nothing is stored and every visitor gets the email draft. Failed saves are logged on the server.
 
-3. To get an email for each new quote, set `RESEND_API_KEY` and `OWNER_EMAIL`. Until you verify a domain in Resend and set `QUOTE_EMAIL_FROM` (for example `Strategic Freight Group <quotes@shipsfg.com>`), Resend only delivers to the address you signed up with. Replying to the email replies to the customer.
+3. To get an email for each new quote, set `SHIPSFG_RESEND_API_KEY` and `OWNER_EMAIL`. Emails come from quotes@shipsfg.com, so shipsfg.com must stay verified in Resend. Replying to the email replies to the customer.
