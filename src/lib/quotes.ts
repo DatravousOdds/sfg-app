@@ -1,8 +1,8 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { quoteEmail, type SavedQuote } from "./quote-email.ts";
+import { adminClient } from "./server.ts";
 
 const services = [
   "Dedicated box trucks",
@@ -45,17 +45,10 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { saved: false };
   if (!(await passedTurnstile(input.turnstileToken))) return { saved: false };
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) {
-    console.error("Quote not saved: SUPABASE_URL / SUPABASE_ANON_KEY are not set.");
-    return { saved: false };
-  }
-
   try {
-    const supabase = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    // Secret key: public write access to quote_requests is removed (supabase/schema.sql).
+    const supabase = adminClient();
+    if (!supabase) return { saved: false };
     const quote = {
       name,
       company: clip(input.company, 140) || null,
