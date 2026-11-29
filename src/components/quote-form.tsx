@@ -1,7 +1,16 @@
 "use client";
 
+import Script from "next/script";
 import { useState } from "react";
 import { saveQuote } from "@/lib/quotes";
+
+declare global {
+  interface Window {
+    turnstile?: { reset(): void };
+  }
+}
+
+const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const services = [
   "Dedicated box trucks",
@@ -19,6 +28,7 @@ export function QuoteForm() {
   const [draftHref, setDraftHref] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,11 +47,17 @@ export function QuoteForm() {
       dates: String(data.get("dates") ?? ""),
       details: String(data.get("details") ?? ""),
       companyWebsite: String(data.get("companyWebsite") ?? ""),
+      turnstileToken: String(data.get("cf-turnstile-response") ?? ""),
     };
+    if (turnstileSiteKey && !quote.turnstileToken) {
+      setNotice("Please wait a moment for the security check to finish, then send again.");
+      return;
+    }
 
     setPending(true);
     setDraftHref(null);
     setSaved(false);
+    setNotice(null);
     let stored = false;
     try {
       const result = await saveQuote(quote);
@@ -51,6 +67,7 @@ export function QuoteForm() {
     }
     setPending(false);
     setSaved(stored);
+    window.turnstile?.reset(); // tokens are single-use
     if (stored) {
       form.reset();
       return;
@@ -128,9 +145,16 @@ export function QuoteForm() {
           <textarea id="quote-details" name="details" rows={4} maxLength={2000} placeholder="Freight type, weight, dimensions, trailer type, or special requirements" required />
         </div>
       </div>
+      {turnstileSiteKey ? (
+        <>
+          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
+          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-appearance="interaction-only" />
+        </>
+      ) : null}
       <button className="button primary" type="submit" disabled={pending}>
         {pending ? "Sending…" : "Request Quote"} <span aria-hidden="true">→</span>
       </button>
+      {notice ? <p className="form-error" role="alert">{notice}</p> : null}
       {saved ? (
         <div className="quote-draft" role="status">
           <p>Your request was received. One of our agents will follow up by email.</p>

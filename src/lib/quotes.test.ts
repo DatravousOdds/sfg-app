@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
 
 let insertResult: { error: { message: string } | null } = { error: null };
+let spamCheckPasses = true;
+let emailStatus = 200;
 const inserted: unknown[] = [];
 const scheduled: (() => Promise<void>)[] = [];
+const emails: { to: string; reply_to: string; subject: string }[] = [];
 
 mock.module("@supabase/supabase-js", {
   namedExports: {
@@ -34,22 +37,30 @@ const valid = {
   dates: "",
   details: "20 pallets",
   companyWebsite: "",
+  turnstileToken: "token",
 };
 
 beforeEach(() => {
   insertResult = { error: null };
+  spamCheckPasses = true;
+  emailStatus = 200;
   inserted.length = 0;
   scheduled.length = 0;
+  emails.length = 0;
   process.env.SUPABASE_URL = "https://db.test";
   process.env.SUPABASE_ANON_KEY = "anon";
   process.env.SHIPSFG_RESEND_API_KEY = "re_test";
   process.env.OWNER_EMAIL = "owner@test.com";
+  process.env.TURNSTILE_SECRET_KEY = "turnstile-secret";
   mock.method(console, "error", () => {});
+  mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
+    if (url.includes("turnstile")) return Response.json({ success: spamCheckPasses });
+    emails.push(JSON.parse(String(init?.body)));
+    return new Response("{}", { status: emailStatus });
+  });
 });
 
 test("saves a valid quote, trimmed, and emails the owner with reply-to set to the customer", async () => {
-  const fetchMock = mock.method(globalThis, "fetch", async () => new Response("{}", { status: 200 }));
-
   assert.deepEqual(await saveQuote(valid), { saved: true });
   assert.deepEqual(inserted, [
     {
@@ -67,10 +78,10 @@ test("saves a valid quote, trimmed, and emails the owner with reply-to set to th
 
   assert.equal(scheduled.length, 1);
   await scheduled[0]();
-  const body = JSON.parse(String(fetchMock.mock.calls[0].arguments[1]?.body));
-  assert.equal(body.to, "owner@test.com");
-  assert.equal(body.reply_to, "ada@example.com");
-  assert.equal(body.subject, "New quote request: Dry vans - Ada");
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].to, "owner@test.com");
+  assert.equal(emails[0].reply_to, "ada@example.com");
+  assert.equal(emails[0].subject, "New quote request: Dry vans - Ada");
 });
 
 for (const [why, change] of [
@@ -78,12 +89,25 @@ for (const [why, change] of [
   ["service is not on the list", { service: "Rocket" }],
   ["email has no domain dot", { email: "ada@example" }],
   ["details are blank", { details: "   " }],
+  ["spam check token is missing", { turnstileToken: "" }],
 ] as const) {
   test(`rejects without saving when ${why}`, async () => {
     assert.deepEqual(await saveQuote({ ...valid, ...change }), { saved: false });
     assert.equal(inserted.length, 0);
   });
 }
+
+test("rejects without saving when Cloudflare fails the spam check", async () => {
+  spamCheckPasses = false;
+  assert.deepEqual(await saveQuote(valid), { saved: false });
+  assert.equal(inserted.length, 0);
+});
+
+test("rejects without saving when the spam check secret is not set", async () => {
+  delete process.env.TURNSTILE_SECRET_KEY;
+  assert.deepEqual(await saveQuote(valid), { saved: false });
+  assert.equal(inserted.length, 0);
+});
 
 test("does not save when Supabase is not configured", async () => {
   delete process.env.SUPABASE_URL;
@@ -98,7 +122,7 @@ test("reports not saved and sends no email when the insert fails", async () => {
 });
 
 test("still reports saved when the owner email fails", async () => {
-  mock.method(globalThis, "fetch", async () => new Response("down", { status: 500 }));
+  emailStatus = 500;
   assert.deepEqual(await saveQuote(valid), { saved: true });
   await assert.doesNotReject(scheduled[0]());
 });

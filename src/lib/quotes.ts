@@ -24,6 +24,7 @@ export type QuoteInput = {
   dates: string;
   details: string;
   companyWebsite: string;
+  turnstileToken: string;
 };
 
 function clip(value: string, max: number) {
@@ -41,6 +42,7 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
     return { saved: false };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { saved: false };
+  if (!(await passedTurnstile(input.turnstileToken))) return { saved: false };
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
@@ -78,6 +80,31 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   } catch (error) {
     console.error("Quote not saved:", error);
     return { saved: false };
+  }
+}
+
+// Fails closed: without the secret, every visitor gets the email-draft fallback.
+async function passedTurnstile(token: string) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    console.error("Quote not saved: TURNSTILE_SECRET_KEY is not set.");
+    return false;
+  }
+  if (!token) return false;
+
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, response: token }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const result = await res.json();
+    if (result.success !== true) console.error("Quote not saved: spam check failed:", result["error-codes"]);
+    return result.success === true;
+  } catch (error) {
+    console.error("Quote not saved: spam check errored:", error);
+    return false;
   }
 }
 
