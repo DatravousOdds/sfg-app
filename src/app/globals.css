@@ -117,4 +117,3 @@ footer{background:var(--dark);color:var(--white)}
 .review-invitation .review-note{font-size:.82rem;max-width:44ch}
 @media(max-width:900px){.reviews-grid{gap:34px}}
 @media(max-width:690px){.reviews-grid{grid-template-columns:1fr;gap:26px}}
-.form-error{margin-top:12px;color:#8a2e1b;font-size:.9rem}
