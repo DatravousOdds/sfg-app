@@ -1,6 +1,7 @@
 // tawk.to retries any non-2xx for up to 12 h with the same X-Hook-Event-Id, so every status is a retry decision.
-import { createClient } from "@supabase/supabase-js";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+// Relative, not "@/lib/server": the test runner resolves only relative imports.
+import { adminClient } from "../../../lib/server";
 
 type Json = Record<string, unknown>;
 
@@ -57,18 +58,11 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (verdict.kind === "ignored") return reply(200);
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) {
-    console.error("Chat backup not saved: SUPABASE_URL / SUPABASE_ANON_KEY are not set.");
-    return reply(503);
-  }
+  const supabase = adminClient();
+  if (!supabase) return reply(503);
 
   const { row } = verdict;
   try {
-    const supabase = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     // 10 s answers well inside tawk.to's 30 s timeout.
     const { error } = await supabase
       .from("chat_backups")

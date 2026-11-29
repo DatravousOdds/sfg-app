@@ -1,16 +1,9 @@
 "use client";
 
-import Script from "next/script";
 import { useState } from "react";
+import { Turnstile, takeToken } from "@/components/turnstile";
+import { shortenForDraft } from "@/lib/draft";
 import { saveQuote } from "@/lib/quotes";
-
-declare global {
-  interface Window {
-    turnstile?: { reset(): void };
-  }
-}
-
-const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const services = [
   "Dedicated box trucks",
@@ -28,7 +21,6 @@ export function QuoteForm() {
   const [draftHref, setDraftHref] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,32 +39,19 @@ export function QuoteForm() {
       dates: String(data.get("dates") ?? ""),
       details: String(data.get("details") ?? ""),
       companyWebsite: String(data.get("companyWebsite") ?? ""),
-      turnstileToken: String(data.get("cf-turnstile-response") ?? ""),
     };
     setDraftHref(null);
     setSaved(false);
-    // Ask once; a second try goes on to the email draft, so a blocked widget is never a dead end.
-    if (turnstileSiteKey && !quote.turnstileToken && !notice) {
-      setNotice("Please wait a moment for the security check to finish, then send again.");
-      return;
-    }
-
     setPending(true);
-    setNotice(null);
     let stored = false;
     try {
-      const result = await saveQuote(quote);
+      const result = await saveQuote({ ...quote, turnstileToken: await takeToken(form) });
       stored = result.saved;
     } catch {
       stored = false;
     }
     setPending(false);
     setSaved(stored);
-    try {
-      window.turnstile?.reset(); // tokens are single-use
-    } catch {
-      // Throws when no widget rendered; the email-draft fallback below must still run.
-    }
     if (stored) {
       form.reset();
       return;
@@ -91,7 +70,7 @@ export function QuoteForm() {
       `Preferred dates or rental term: ${quote.dates}`,
       "",
       "Details:",
-      quote.details,
+      shortenForDraft(quote.details),
     ].join("\r\n");
 
     setDraftHref(
@@ -150,16 +129,10 @@ export function QuoteForm() {
           <textarea id="quote-details" name="details" rows={4} maxLength={2000} placeholder="Freight type, weight, dimensions, trailer type, or special requirements" required />
         </div>
       </div>
-      {turnstileSiteKey ? (
-        <>
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
-          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-appearance="interaction-only" />
-        </>
-      ) : null}
+      <Turnstile />
       <button className="button primary" type="submit" disabled={pending}>
         {pending ? "Sending…" : "Request Quote"} <span aria-hidden="true">→</span>
       </button>
-      {notice ? <p className="form-error" role="alert">{notice}</p> : null}
       {saved ? (
         <div className="quote-draft" role="status">
           <p>Your request was received. One of our agents will follow up by email.</p>

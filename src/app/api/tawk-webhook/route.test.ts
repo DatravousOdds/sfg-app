@@ -72,7 +72,7 @@ beforeEach(() => {
   logs = [];
   process.env.TAWK_WEBHOOK_SECRET = SECRET;
   process.env.SUPABASE_URL = "https://db.test";
-  process.env.SUPABASE_ANON_KEY = "anon";
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
   mock.method(console, "error", (...args: unknown[]) => logs.push(args));
 });
 
@@ -172,7 +172,7 @@ test("answers 500 when the insert throws", async () => {
   assert.equal(res.status, 500);
 });
 
-for (const name of ["TAWK_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_ANON_KEY"]) {
+for (const name of ["TAWK_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]) {
   test(`answers 503 and stores nothing when ${name} is unset`, async () => {
     delete process.env[name];
     const res = await send(transcript);
