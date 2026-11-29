@@ -68,7 +68,7 @@ export function ApplicationForm() {
   }
 
   return (
-    <form className="quote-form" onSubmit={onSubmit} aria-labelledby="application-form-title">
+    <form className="quote-form wf" onSubmit={onSubmit} aria-labelledby="application-form-title">
       <h3 id="application-form-title">Let’s grow together.</h3>
       <p className="form-intro">Tell us about yourself and the role you want. Fields marked * are required.</p>
       <div className="hp" aria-hidden="true">

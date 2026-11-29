@@ -90,7 +90,7 @@ export function CareersSection({ children }: { children: React.ReactNode }) {
       <div className="shell section careers-grid">
         <div className="careers-copy">
           {children}
-          <div className="careers-visual">
+          <div className="careers-visual wf">
             <div className="careers-journey">
               <svg
                 ref={journey}
@@ -177,7 +177,7 @@ export function CareersSection({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <ApplicationForm />
-        <div className="careers-steps">
+        <div className="careers-steps wf">
           <p className="eyebrow">What happens next</p>
           <ol className="steps">
             {steps.map((step, i) => (
