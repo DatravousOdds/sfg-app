@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
+import { after } from "next/server";
 
 const services = [
   "Dedicated box trucks",
@@ -43,13 +44,16 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) return { saved: false };
+  if (!url || !key) {
+    console.error("Quote not saved: SUPABASE_URL / SUPABASE_ANON_KEY are not set.");
+    return { saved: false };
+  }
 
   try {
     const supabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { error } = await supabase.from("quote_requests").insert({
+    const quote = {
       name,
       company: clip(input.company, 140) || null,
       email,
@@ -59,9 +63,69 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
       delivery: clip(input.delivery, 160) || null,
       dates: clip(input.dates, 200) || null,
       details,
-    });
-    return { saved: !error };
-  } catch {
+    };
+    const { error } = await supabase.from("quote_requests").insert(quote);
+    if (error) {
+      console.error("Quote not saved:", error.message);
+      return { saved: false };
+    }
+    after(() => emailOwner(quote));
+    return { saved: true };
+  } catch (error) {
+    console.error("Quote not saved:", error);
     return { saved: false };
+  }
+}
+
+type SavedQuote = {
+  name: string;
+  company: string | null;
+  email: string;
+  phone: string | null;
+  service: string;
+  pickup: string | null;
+  delivery: string | null;
+  dates: string | null;
+  details: string;
+};
+
+// The quote is already saved, so a failed email is logged, never shown to the visitor.
+async function emailOwner(quote: SavedQuote) {
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.OWNER_EMAIL;
+  if (!key || !to) {
+    console.error("Quote email not sent: RESEND_API_KEY / OWNER_EMAIL are not set.");
+    return;
+  }
+
+  const text = [
+    `Name: ${quote.name}`,
+    `Company: ${quote.company ?? "-"}`,
+    `Email: ${quote.email}`,
+    `Phone: ${quote.phone ?? "-"}`,
+    `Service: ${quote.service}`,
+    `Pickup or rental location: ${quote.pickup ?? "-"}`,
+    `Delivery location: ${quote.delivery ?? "-"}`,
+    `Preferred dates or rental term: ${quote.dates ?? "-"}`,
+    "",
+    "Details:",
+    quote.details,
+  ].join("\n");
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.QUOTE_EMAIL_FROM || "Strategic Freight Group <onboarding@resend.dev>",
+        to,
+        reply_to: quote.email,
+        subject: `New quote request: ${quote.service} - ${quote.name}`.replace(/\s+/g, " "),
+        text,
+      }),
+    });
+    if (!res.ok) console.error("Quote email not sent:", res.status, await res.text());
+  } catch (error) {
+    console.error("Quote email not sent:", error);
   }
 }

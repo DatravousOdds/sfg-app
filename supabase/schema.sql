@@ -17,6 +17,9 @@ create table if not exists quote_requests (
 
 alter table quote_requests enable row level security;
 
+-- Insert only: the site never reads quotes back.
+grant insert on table quote_requests to anon, authenticated;
+
 drop policy if exists "anon can insert quotes" on quote_requests;
 create policy "anon can insert quotes" on quote_requests
   for insert to anon, authenticated
