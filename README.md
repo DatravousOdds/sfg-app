@@ -9,6 +9,7 @@ Contact on the page is info@shipsfg.com and (214) 452-3026. Confirm both with th
 ```bash
 npm install
 npm run dev
+npm test
 ```
 
 ## Quote requests and job applications
@@ -24,4 +25,38 @@ Quotes are in Table editor > `quote_requests`. Applications are in Table editor 
 
 Without the Supabase values nothing is stored and every visitor gets the email draft; without the Turnstile values the same is true for quotes and job applications. Failed saves and failed emails are logged on the server.
 
-Run the tests with `npm test`.
+## Live chat
+
+The home page has a "Chat with us" button. tawk.to's script loads only when someone clicks it, so visitors who never click get no tawk.to cookies. After the first click, tawk.to's own bubble replaces the button. If tawk.to can't load (ad blockers often block it), the visitor sees the email address and phone number instead.
+
+1. First confirm that tawk.to's free plan includes webhooks (Administration → Settings → Webhooks). Chat works without them, but nothing is backed up.
+2. In tawk.to, open Administration → Chat Widget and copy the `src` URL from the widget code (`https://embed.tawk.to/…/…`) into `NEXT_PUBLIC_TAWK_EMBED_URL`. The site reads it at build time, so rebuild and redeploy after you change it. Without it there is no chat button.
+3. Set these in the tawk.to dashboard:
+   - The widget bubble is amber (#f2b365) and sits bottom-right.
+   - The pre-chat form requires email, with name optional, and shows the line "We save chat transcripts. See shipsfg.com/privacy." The offline form shows the same line.
+   - File uploads are off. AI features are off.
+   - Business hours are Mon–Fri, 8 AM–5 PM Central, with the offline form on after hours.
+
+## Chat backups
+
+Each finished chat transcript and each after-hours message is copied to the Supabase `chat_backups` table. Read it in the Supabase dashboard (Table editor → `chat_backups`). The site can only add rows.
+
+1. Run [`supabase/schema.sql`](supabase/schema.sql) again in the SQL editor. It adds `chat_backups` and is safe to rerun.
+2. In tawk.to, open Administration → Settings → Webhooks. Add `https://<your domain>/api/tawk-webhook` with the events for chat transcripts and new tickets. Copy the webhook's secret into `TAWK_WEBHOOK_SECRET`.
+3. Finish a test chat and leave an after-hours message, then check that both rows appear.
+
+If a save fails, the site answers with an error and tawk.to retries for up to 12 hours. Retries are stored once. Staff replies to after-hours messages and chats from before setup are not backed up.
+
+To handle a deletion request, check the rows first, then delete them here and in tawk.to:
+
+```sql
+select id, created_at, kind, visitor_email from chat_backups where lower(visitor_email) = lower('person@example.com');
+delete from chat_backups where lower(visitor_email) = lower('person@example.com');
+delete from quote_requests where lower(email) = lower('person@example.com');
+```
+
+The first query matches the email from the chat form. If it finds nothing, search the full deliveries with `where payload::text ilike '%person@example.com%'`.
+
+## Before launch
+
+Have the business confirm the wording of `/privacy`, then fill `[DATE]` and `[YOUR WEBSITE HOST]` at the top of `src/app/privacy/page.tsx`.

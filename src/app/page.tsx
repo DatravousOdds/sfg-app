@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CareersSection } from "@/components/careers-section";
+import { ChatLauncher } from "@/components/chat-launcher";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
 
@@ -24,6 +25,8 @@ function Arrow() {
 }
 
 export default function HomePage() {
+  const tawkSrc = process.env.NEXT_PUBLIC_TAWK_EMBED_URL;
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -141,12 +144,17 @@ export default function HomePage() {
           <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
         </CareersSection>
       </main>
-      <footer>
+      <footer className={tawkSrc ? "has-chat" : undefined}>
         <div className="shell footer">
           <strong>Strategic Freight Group LLC</strong>
-          <a href="#main">Back to top ↑</a>
+          <span className="footer-links">
+            {/* A full page load, so tawk.to doesn't follow the visitor to /privacy. */}
+            <a href="/privacy">Privacy</a>
+            <a href="#main">Back to top ↑</a>
+          </span>
         </div>
       </footer>
+      {tawkSrc && <ChatLauncher src={tawkSrc} />}
     </>
   );
 }

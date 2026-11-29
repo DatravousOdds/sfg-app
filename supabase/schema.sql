@@ -85,7 +85,28 @@ on conflict (id) do update set
 -- No storage.objects policies for "resumes" on purpose: uploads are authorized by the
 -- signed URL token, reads happen only in the dashboard or with the secret key.
 
--- So the Data API sees job_applications right away instead of failing until it refreshes.
+-- Chat backups from tawk.to ----------------------------------------------------
+
+-- Finished chat transcripts and after-hours messages, inserted by /api/tawk-webhook.
+create table if not exists chat_backups (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  event_id text not null unique,
+  kind text not null check (kind in ('chat', 'ticket')),
+  tawk_id text,
+  visitor_email text,
+  visitor_name text,
+  transcript text not null,
+  payload jsonb not null
+);
+
+alter table chat_backups enable row level security;
+drop policy if exists "anon can insert chat backups" on chat_backups;
+revoke all on chat_backups from anon, authenticated;
+-- Insert only: the webhook never reads backups back.
+grant insert on chat_backups to service_role;
+
+-- So the Data API sees job_applications and chat_backups right away instead of failing until it refreshes.
 notify pgrst, 'reload schema';
 
 commit;
