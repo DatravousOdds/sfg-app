@@ -4,7 +4,7 @@
 
 [build.environment]
   # Turnstile hostnames are public domain names (e.g. shipsfg.com), not secrets.
- SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_TURNSTILE_SITE_KEY,OWNER_EMAIL"
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_TURNSTILE_SITE_KEY,OWNER_EMAIL,TURNSTILE_HOSTNAMES"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
