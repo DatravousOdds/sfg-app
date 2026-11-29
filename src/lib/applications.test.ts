@@ -4,6 +4,7 @@ import { RESUME_PATH } from "./application-rules.ts";
 
 let stored: Uint8Array | null = null;
 let insertResult: { error: { message: string } | null } = { error: null };
+let spamCheckPasses = true;
 const inserted: Record<string, unknown>[] = [];
 const removed: string[] = [];
 const signed: string[] = [];
@@ -54,33 +55,38 @@ const valid = {
   experience: "Five years of dispatch.",
   website: "",
   resumePath: null as string | null,
+  turnstileToken: "token",
 };
 
 beforeEach(() => {
   stored = null;
   insertResult = { error: null };
+  spamCheckPasses = true;
   for (const list of [inserted, removed, signed, scheduled, emails]) list.length = 0;
   process.env.SUPABASE_URL = "https://db.test";
   process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
   process.env.SHIPSFG_RESEND_API_KEY = "re_test";
   process.env.OWNER_EMAIL = "owner@test.com";
+  process.env.TURNSTILE_SECRET_KEY = "turnstile-secret";
+  process.env.TURNSTILE_HOSTNAMES = "shipsfg.com";
   mock.method(console, "error", () => {});
-  mock.method(globalThis, "fetch", async (_url: string, init?: RequestInit) => {
+  mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
+    if (url.includes("turnstile")) return Response.json({ success: spamCheckPasses, hostname: "shipsfg.com" });
     emails.push(JSON.parse(String(init?.body)));
     return new Response("{}", { status: 200 });
   });
 });
 
 test("prepareResumeUpload mints a fresh server-named path for an allowed file", async () => {
-  const ticket = await prepareResumeUpload({ name: "My CV.PDF", size: 1000 });
+  const ticket = await prepareResumeUpload({ name: "My CV.PDF", size: 1000 }, "", "token");
   assert.ok(ticket);
   assert.match(ticket.path, RESUME_PATH);
   assert.deepEqual(signed, [ticket.path]);
 });
 
 test("prepareResumeUpload refuses a disallowed or oversized file without touching storage", async () => {
-  assert.equal(await prepareResumeUpload({ name: "setup.exe", size: 1000 }), null);
-  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 6 * 1024 * 1024 }), null);
+  assert.equal(await prepareResumeUpload({ name: "setup.exe", size: 1000 }, "", "token"), null);
+  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 6 * 1024 * 1024 }, "", "token"), null);
   assert.equal(signed.length, 0);
 });
 
@@ -136,6 +142,26 @@ test("reports not saved and sends no alert when the insert fails", async () => {
 test("does nothing when the Supabase secret key is missing", async () => {
   delete process.env.SUPABASE_SECRET_KEY;
   assert.deepEqual(await saveApplication(valid), { saved: false });
-  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 1000 }), null);
+  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 1000 }, "", "token"), null);
   assert.equal(inserted.length + signed.length, 0);
+});
+
+test("prepareResumeUpload refuses a filled honeypot or a failed spam check without touching storage", async () => {
+  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 1000 }, "spam.example", "token"), null);
+  spamCheckPasses = false;
+  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 1000 }, "", "token"), null);
+  assert.equal(await prepareResumeUpload({ name: "cv.pdf", size: 1000 }, "", ""), null);
+  assert.equal(signed.length, 0);
+});
+
+test("refuses an application that fails the spam check before touching storage", async () => {
+  spamCheckPasses = false;
+  stored = pdf;
+  assert.deepEqual(await saveApplication({ ...valid, resumePath: path }), { saved: false });
+  assert.equal(inserted.length + removed.length, 0);
+});
+
+test("refuses an application with no spam-check token", async () => {
+  assert.deepEqual(await saveApplication({ ...valid, turnstileToken: "" }), { saved: false });
+  assert.equal(inserted.length, 0);
 });

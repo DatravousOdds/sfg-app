@@ -10,20 +10,24 @@ import {
   type ApplicationInput,
   type ResumeExt,
 } from "./application-rules";
-import { adminClient, sendAlert } from "./server";
+import { adminClient, passedSpamCheck, sendAlert } from "./server";
 
 const bucket = "resumes";
 
 /**
- * Step 1 of sending a résumé: a one-shot signed upload URL (2 hours, no overwrite) for a fresh
- * `<uuid>.<ext>` in the private bucket. The browser PUTs the file straight to Supabase Storage,
- * so it never passes through this server and no request-size limit applies.
- * `file` is only what the browser claims; the bucket limits check the real bytes.
- * Returns null when the claim breaks the rules or Supabase is unavailable (email-draft fallback).
+ * A one-shot signed URL for the browser to PUT a résumé straight to the private bucket, so the
+ * file never passes through this server. null means "use the email draft".
  */
-export async function prepareResumeUpload(file: { name: string; size: number }): Promise<{ path: string; url: string } | null> {
+export async function prepareResumeUpload(
+  file: { name: string; size: number },
+  website: string,
+  turnstileToken: string,
+): Promise<{ path: string; url: string } | null> {
+  if (String(website ?? "").trim()) return null; // honeypot, as in saveApplication
   const check = checkResume({ name: String(file?.name ?? ""), size: Number(file?.size) });
   if ("problem" in check) return null;
+  // Gates every write to the bucket: without it a script could fill Storage with 5 MB files.
+  if (!(await passedSpamCheck(String(turnstileToken ?? "")))) return null;
 
   const path = `${crypto.randomUUID()}.${check.ext}`;
   try {
@@ -41,18 +45,11 @@ export async function prepareResumeUpload(file: { name: string; size: number }):
   }
 }
 
-/**
- * Step 2, or the only step without a résumé. The order is the contract:
- * 1. parseApplication. Invalid -> not saved.
- * 2. With a résumé: download it, which proves the upload landed and gives the alert its
- *    attachment, then check its size and magic bytes. Any failure -> not saved, so a row never
- *    claims a résumé that isn't there and an applicant never loses the one they meant to send.
- * 3. Insert the row. Fails -> not saved, no alert; the uploaded file stays as an orphan.
- * 4. Alert the owner after the response. A failed alert never undoes the save.
- */
+/** Saves an application, reading and checking its résumé first so a row never points at a missing or fake file. */
 export async function saveApplication(input: ApplicationInput): Promise<{ saved: boolean }> {
   const app = parseApplication(input);
   if (!app) return { saved: false };
+  if (!(await passedSpamCheck(String(input.turnstileToken ?? "")))) return { saved: false };
 
   let resume: { filename: string; content: Uint8Array } | undefined;
   try {

@@ -73,3 +73,35 @@ export async function sendAlert({ from, subject, replyTo, text, html, attachment
     console.error(`${kind} alert not sent:`, error);
   }
 }
+
+/**
+ * Cloudflare Turnstile check for a form submission. Each token passes once.
+ * Fails closed: without TURNSTILE_SECRET_KEY and TURNSTILE_HOSTNAMES nothing passes.
+ */
+export async function passedSpamCheck(token: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const hostnames = process.env.TURNSTILE_HOSTNAMES;
+  if (!secret || !hostnames) {
+    console.error("Spam check not run: set TURNSTILE_SECRET_KEY and TURNSTILE_HOSTNAMES.");
+    return false;
+  }
+  if (!token) return false;
+
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, response: token }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const result = await res.json();
+    // A token minted on a development host (localhost) must not pass in production.
+    const passed =
+      result.success === true && hostnames.split(",").map((host) => host.trim()).includes(result.hostname);
+    if (!passed) console.error("Spam check failed:", result["error-codes"], result.hostname);
+    return passed;
+  } catch (error) {
+    console.error("Spam check errored:", error);
+    return false;
+  }
+}

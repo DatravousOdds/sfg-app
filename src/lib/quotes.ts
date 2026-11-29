@@ -2,7 +2,8 @@
 
 import { after } from "next/server";
 import { quoteEmail } from "./quote-email.ts";
-import { adminClient, sendAlert } from "./server.ts";
+import { EMAIL } from "./application-rules.ts";
+import { adminClient, passedSpamCheck, sendAlert } from "./server.ts";
 
 const services = [
   "Dedicated box trucks",
@@ -42,8 +43,8 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   if (!name || !email || !details || !services.includes(service as (typeof services)[number])) {
     return { saved: false };
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { saved: false };
-  if (!(await passedTurnstile(input.turnstileToken))) return { saved: false };
+  if (!EMAIL.test(email)) return { saved: false };
+  if (!(await passedSpamCheck(input.turnstileToken))) return { saved: false };
 
   try {
     // Secret key: public write access to quote_requests is removed (supabase/schema.sql).
@@ -74,34 +75,5 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   } catch (error) {
     console.error("Quote not saved:", error);
     return { saved: false };
-  }
-}
-
-// Fails closed: without the secret or hostnames, every visitor gets the email-draft fallback.
-async function passedTurnstile(token: string) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  const hostnames = process.env.TURNSTILE_HOSTNAMES;
-  if (!secret || !hostnames) {
-    console.error("Quote not saved: TURNSTILE_SECRET_KEY / TURNSTILE_HOSTNAMES are not set.");
-    return false;
-  }
-  if (!token) return false;
-
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ secret, response: token }),
-      signal: AbortSignal.timeout(8000),
-    });
-    const result = await res.json();
-    // A token minted on a development host (localhost) must not pass in production.
-    const passed =
-      result.success === true && hostnames.split(",").map((host) => host.trim()).includes(result.hostname);
-    if (!passed) console.error("Quote not saved: spam check failed:", result["error-codes"], result.hostname);
-    return passed;
-  } catch (error) {
-    console.error("Quote not saved: spam check errored:", error);
-    return false;
   }
 }

@@ -1,16 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { prepareResumeUpload, saveApplication } from "@/lib/applications";
-import {
-  EMAIL,
-  FIELDS,
-  LIMITS,
-  RESUME_ACCEPT,
-  applicationLines,
-  checkResume,
-  type ApplicationField,
-} from "@/lib/application-rules";
+import { Turnstile, takeToken } from "@/components/turnstile";
+import { EMAIL, FIELDS, LIMITS, RESUME_ACCEPT, applicationLines, checkResume, type ApplicationField } from "@/lib/application-rules";
+import { shortenForDraft } from "@/lib/draft";
+import { sendApplication } from "@/lib/send-application";
 
 const inbox = "info@shipsfg.com";
 
@@ -21,38 +15,9 @@ type Status =
   | { kind: "draft"; href: string; resumeName: string | null }
   | { kind: "received"; firstName: string; email: string };
 
-/**
- * The whole submission. With a résumé: prepareResumeUpload, PUT the file to the signed URL,
- * then saveApplication. The file is uploaded before anything is saved, so a failed upload saves
- * nothing. Any failure, including a throw (network, an action ID that rotated on deploy), is false.
- */
-async function submit(values: Record<ApplicationField, string>, website: string, resume: File | null): Promise<boolean> {
-  try {
-    let resumePath: string | null = null;
-    if (resume) {
-      const check = checkResume(resume);
-      if ("problem" in check) return false;
-      const ticket = await prepareResumeUpload({ name: resume.name, size: resume.size });
-      if (!ticket) return false;
-      // Plain fetch keeps supabase-js and every Supabase key out of the browser; the URL's token is the authorization.
-      // 2 minutes covers 5 MB on a slow phone connection; a stalled upload then falls back to the email draft.
-      const res = await fetch(ticket.url, {
-        method: "PUT",
-        headers: { "content-type": check.contentType },
-        body: resume,
-        signal: AbortSignal.timeout(120_000),
-      });
-      if (!res.ok) return false;
-      resumePath = ticket.path;
-    }
-    return (await saveApplication({ ...values, website, resumePath })).saved;
-  } catch {
-    return false;
-  }
-}
-
 function draftHref(values: Record<ApplicationField, string>): string {
-  const body = ["Hello Strategic Freight Group,", "", ...applicationLines(values)].join("\r\n");
+  const lines = applicationLines({ ...values, experience: shortenForDraft(values.experience) });
+  const body = ["Hello Strategic Freight Group,", "", ...lines].join("\r\n");
   return `mailto:${inbox}?subject=${encodeURIComponent("Job Application - Strategic Freight Group")}&body=${encodeURIComponent(body)}`;
 }
 
@@ -71,7 +36,7 @@ export function ApplicationForm() {
       string
     >;
     setStatus({ kind: "sending" });
-    if (await submit(values, String(data.get("website") ?? ""), resume)) {
+    if (await sendApplication(values, String(data.get("website") ?? ""), resume, () => takeToken(form))) {
       setResume(null);
       setStatus({ kind: "received", firstName: values.name.trim().split(/\s+/)[0], email: values.email.trim() });
     } else {
@@ -149,6 +114,7 @@ export function ApplicationForm() {
           <ResumeField file={resume} onChange={setResume} />
         </div>
       </fieldset>
+      <Turnstile />
       <div className="form-submit">
         <button className="button primary" type="submit" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? "Sending…" : "Join Our Team"} <span aria-hidden="true">→</span>
