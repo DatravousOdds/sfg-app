@@ -34,7 +34,7 @@ const sideRoads = [
 const steps = [
   { title: "Apply online", lines: ["Share your experience", "and your résumé."], at: 0, x: 6, y: 315, anchor: "start" },
   { title: "We reach out", lines: ["Our team reviews it and", "follows up by email."], at: 0.35, x: 226, y: 223, anchor: "start" },
-  { title: "Join the team", lines: ["Talk through the role and", "start moving freight."], at: 0.7, x: 448, y: 19, anchor: "end" },
+  { title: "Join the team", lines: ["Talk through the role and", "start moving freight."], at: 0.7, x: 448, y: 5, anchor: "end" },
 ] as const;
 
 // Every journey animation is SMIL on one clock, so pauseAnimations() stops them all in step.
