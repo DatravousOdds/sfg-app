@@ -59,4 +59,4 @@ The first query matches the email from the chat form. If it finds nothing, searc
 
 ## Before launch
 
-Have the business confirm the wording of `/privacy`, then fill `[DATE]` and `[YOUR WEBSITE HOST]` at the top of `src/app/privacy/page.tsx`.
+Have the business confirm the wording of `/privacy`. Whenever the wording changes, update the "Last updated" date at the top of `src/app/privacy/page.tsx`.

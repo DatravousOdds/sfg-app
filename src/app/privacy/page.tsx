@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-const LAST_UPDATED = "[DATE]";
-const WEBSITE_HOST = "[YOUR WEBSITE HOST]";
-
 export const metadata: Metadata = {
   title: "Privacy notice | Strategic Freight Group LLC",
   description: "What Strategic Freight Group LLC collects through shipsfg.com, why, who handles it, and how to ask for it to be deleted.",
@@ -32,7 +29,7 @@ export default function PrivacyPage() {
         <p className="eyebrow">Privacy</p>
         <h1>Privacy notice</h1>
         <p className="lede">
-          Last updated {LAST_UPDATED}. This notice explains what Strategic Freight Group LLC collects through shipsfg.com, why we collect it, and what you can ask us to do with it.
+          Last updated November 29, 2026. This notice explains what Strategic Freight Group LLC collects through shipsfg.com, why we collect it, and what you can ask us to do with it.
         </p>
 
         <h2>What we collect</h2>
@@ -51,7 +48,7 @@ export default function PrivacyPage() {
           <li><strong>Resend</strong> sends us an email with the details of each quote request.</li>
           <li><strong>tawk.to</strong> runs the live chat and keeps chat conversations.</li>
           <li><strong>Cloudflare Turnstile</strong> checks that quote requests come from a person, not a bot.</li>
-          <li><strong>{WEBSITE_HOST}</strong> hosts this website.</li>
+          <li><strong>Netlify</strong> hosts this website.</li>
         </ul>
         <p>These companies handle the information only to provide their service to us. We don’t share it with anyone else unless the law requires it.</p>
 
