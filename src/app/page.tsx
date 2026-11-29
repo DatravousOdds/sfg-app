@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ChatLauncher } from "@/components/chat-launcher";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
 
@@ -26,6 +27,9 @@ function Arrow() {
 }
 
 export default function HomePage() {
+  // Inlined at build, so the page stays static. It decides both the launcher and the footer clearance.
+  const tawkSrc = process.env.NEXT_PUBLIC_TAWK_EMBED_URL;
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -153,12 +157,17 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <footer>
+      <footer className={tawkSrc ? "has-chat" : undefined}>
         <div className="shell footer">
           <strong>Strategic Freight Group LLC</strong>
-          <a href="#main">Back to top ↑</a>
+          <span className="footer-links">
+            {/* A full page load, so tawk.to doesn't follow the visitor to /privacy. */}
+            <a href="/privacy">Privacy</a>
+            <a href="#main">Back to top ↑</a>
+          </span>
         </div>
       </footer>
+      {tawkSrc && <ChatLauncher src={tawkSrc} />}
     </>
   );
 }
