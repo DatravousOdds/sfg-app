@@ -16,7 +16,12 @@ export function adminClient(): SupabaseClient | null {
     console.error("Supabase not configured: set SUPABASE_URL and SUPABASE_SECRET_KEY.");
     return null;
   }
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    // Default timeout for calls that take no signal (createSignedUploadUrl, remove): a hung call
+    // would leave the visitor on "Sending…" with no email-draft fallback. Explicit signals win.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(15_000) }) },
+  });
 }
 
 export type Alert = {

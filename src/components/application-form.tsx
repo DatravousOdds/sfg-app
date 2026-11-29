@@ -35,7 +35,13 @@ async function submit(values: Record<ApplicationField, string>, website: string,
       const ticket = await prepareResumeUpload({ name: resume.name, size: resume.size });
       if (!ticket) return false;
       // Plain fetch keeps supabase-js and every Supabase key out of the browser; the URL's token is the authorization.
-      const res = await fetch(ticket.url, { method: "PUT", headers: { "content-type": check.contentType }, body: resume });
+      // 2 minutes covers 5 MB on a slow phone connection; a stalled upload then falls back to the email draft.
+      const res = await fetch(ticket.url, {
+        method: "PUT",
+        headers: { "content-type": check.contentType },
+        body: resume,
+        signal: AbortSignal.timeout(120_000),
+      });
       if (!res.ok) return false;
       resumePath = ticket.path;
     }
