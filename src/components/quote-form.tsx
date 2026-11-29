@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Turnstile, takeToken } from "@/components/turnstile";
+import { shortenForDraft } from "@/lib/draft";
 import { saveQuote } from "@/lib/quotes";
 
 const services = [
@@ -13,12 +15,11 @@ const services = [
   "Other / help choosing",
 ];
 
-const inbox = "info@strategicfreights.com";
+const inbox = "info@shipsfg.com";
 
 export function QuoteForm() {
   const [draftHref, setDraftHref] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -39,18 +40,22 @@ export function QuoteForm() {
       details: String(data.get("details") ?? ""),
       companyWebsite: String(data.get("companyWebsite") ?? ""),
     };
-
+    setDraftHref(null);
+    setSaved(false);
     setPending(true);
-    setError(null);
     let stored = false;
     try {
-      const result = await saveQuote(quote);
+      const result = await saveQuote({ ...quote, turnstileToken: await takeToken(form) });
       stored = result.saved;
     } catch {
       stored = false;
     }
     setPending(false);
     setSaved(stored);
+    if (stored) {
+      form.reset();
+      return;
+    }
 
     const body = [
       "Hello Strategic Freight Group,",
@@ -65,7 +70,7 @@ export function QuoteForm() {
       `Preferred dates or rental term: ${quote.dates}`,
       "",
       "Details:",
-      quote.details,
+      shortenForDraft(quote.details),
     ].join("\r\n");
 
     setDraftHref(
@@ -76,7 +81,7 @@ export function QuoteForm() {
   return (
     <form className="quote-form" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
       <h3 id="quote-form-title">Let’s plan your next move.</h3>
-      <p className="form-intro">Complete the details below to prepare an email to our team. Fields marked * are required.</p>
+      <p className="form-intro">Complete the details below and our team will follow up. Fields marked * are required.</p>
       <div className="hp" aria-hidden="true">
         <label htmlFor="company-website">Company website</label>
         <input id="company-website" name="companyWebsite" tabIndex={-1} autoComplete="off" />
@@ -124,17 +129,17 @@ export function QuoteForm() {
           <textarea id="quote-details" name="details" rows={4} maxLength={2000} placeholder="Freight type, weight, dimensions, trailer type, or special requirements" required />
         </div>
       </div>
+      <Turnstile />
       <button className="button primary" type="submit" disabled={pending}>
-        {pending ? "Preparing…" : "Prepare Quote Email"} <span aria-hidden="true">→</span>
+        {pending ? "Sending…" : "Request Quote"} <span aria-hidden="true">→</span>
       </button>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
-      {draftHref ? (
+      {saved ? (
         <div className="quote-draft" role="status">
-          <p>
-            {saved
-              ? "Your request is saved for the team, and your email draft is ready. Open it below, then send it from your email app."
-              : "Your email draft is ready. Open it below, then send it from your email app to request your quote."}
-          </p>
+          <p>Your request was received. One of our agents will follow up by email.</p>
+        </div>
+      ) : draftHref ? (
+        <div className="quote-draft" role="alert">
+          <p>We couldn’t submit your request online. Your details are in an email draft instead. Open it below, then send it from your email app.</p>
           <a className="button primary" href={draftHref}>Open Email Draft</a>
         </div>
       ) : null}
