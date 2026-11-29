@@ -31,6 +31,9 @@ alter table quote_requests enable row level security;
 -- checks by calling the Data API directly. The server now uses the secret key, so close it.
 drop policy if exists "anon can insert quotes" on quote_requests;
 revoke all on quote_requests from anon, authenticated;
+-- This project doesn't grant table privileges to the API roles by default, and service_role
+-- bypasses RLS but not privileges. Without this the secret key's inserts fail.
+grant insert on quote_requests to service_role;
 
 -- Job applications ("Join Our Team") -----------------------------------------
 
@@ -52,6 +55,7 @@ create table if not exists job_applications (
 
 alter table job_applications enable row level security;
 revoke all on job_applications from anon, authenticated;
+grant insert on job_applications to service_role;
 
 -- Résumé bucket ----------------------------------------------------------------
 
