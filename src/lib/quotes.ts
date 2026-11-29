@@ -64,7 +64,11 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
       dates: clip(input.dates, 200) || null,
       details,
     };
-    const { error } = await supabase.from("quote_requests").insert(quote);
+    // A hung insert would leave the visitor on "Sending…" with no email-draft fallback.
+    const { error } = await supabase
+      .from("quote_requests")
+      .insert(quote)
+      .abortSignal(AbortSignal.timeout(8000));
     if (error) {
       console.error("Quote not saved:", error.message);
       return { saved: false };
@@ -116,6 +120,7 @@ async function emailOwner(quote: SavedQuote) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         from: "Strategic Freight Group <quotes@shipsfg.com>",
         to,
