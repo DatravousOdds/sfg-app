@@ -49,7 +49,8 @@ export function QuoteForm() {
       companyWebsite: String(data.get("companyWebsite") ?? ""),
       turnstileToken: String(data.get("cf-turnstile-response") ?? ""),
     };
-    if (turnstileSiteKey && !quote.turnstileToken) {
+    // Ask once; a second try goes on to the email draft, so a blocked widget is never a dead end.
+    if (turnstileSiteKey && !quote.turnstileToken && !notice) {
       setNotice("Please wait a moment for the security check to finish, then send again.");
       return;
     }
@@ -67,7 +68,11 @@ export function QuoteForm() {
     }
     setPending(false);
     setSaved(stored);
-    window.turnstile?.reset(); // tokens are single-use
+    try {
+      window.turnstile?.reset(); // tokens are single-use
+    } catch {
+      // Throws when no widget rendered; the email-draft fallback below must still run.
+    }
     if (stored) {
       form.reset();
       return;

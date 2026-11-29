@@ -86,7 +86,7 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
 // Fails closed: without the secret, every visitor gets the email-draft fallback.
 async function passedTurnstile(token: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  const hostnames = process.env.TURNSTILE_HOSTNAMES?.split(",").map((host) => host.trim());
+  const hostnames = process.env.TURNSTILE_HOSTNAMES;
   if (!secret || !hostnames) {
     console.error("Quote not saved: TURNSTILE_SECRET_KEY / TURNSTILE_HOSTNAMES are not set.");
     return false;
@@ -102,7 +102,8 @@ async function passedTurnstile(token: string) {
     });
     const result = await res.json();
     // A token minted on a development host (localhost) must not pass in production.
-    const passed = result.success === true && hostnames.includes(result.hostname);
+    const passed =
+      result.success === true && hostnames.split(",").map((host) => host.trim()).includes(result.hostname);
     if (!passed) console.error("Quote not saved: spam check failed:", result["error-codes"], result.hostname);
     return passed;
   } catch (error) {
