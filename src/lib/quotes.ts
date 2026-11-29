@@ -2,6 +2,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { after } from "next/server";
+import { quoteEmail, type SavedQuote } from "./quote-email.ts";
 
 const services = [
   "Dedicated box trucks",
@@ -112,18 +113,6 @@ async function passedTurnstile(token: string) {
   }
 }
 
-type SavedQuote = {
-  name: string;
-  company: string | null;
-  email: string;
-  phone: string | null;
-  service: string;
-  pickup: string | null;
-  delivery: string | null;
-  dates: string | null;
-  details: string;
-};
-
 // The quote is already saved, so a failed email is logged, never shown to the visitor.
 async function emailOwner(quote: SavedQuote) {
   const key = process.env.SHIPSFG_RESEND_API_KEY;
@@ -133,19 +122,7 @@ async function emailOwner(quote: SavedQuote) {
     return;
   }
 
-  const text = [
-    `Name: ${quote.name}`,
-    `Company: ${quote.company ?? "-"}`,
-    `Email: ${quote.email}`,
-    `Phone: ${quote.phone ?? "-"}`,
-    `Service: ${quote.service}`,
-    `Pickup or rental location: ${quote.pickup ?? "-"}`,
-    `Delivery location: ${quote.delivery ?? "-"}`,
-    `Preferred dates or rental term: ${quote.dates ?? "-"}`,
-    "",
-    "Details:",
-    quote.details,
-  ].join("\n");
+  const { subject, text, html } = quoteEmail(quote);
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -156,8 +133,9 @@ async function emailOwner(quote: SavedQuote) {
         from: "Strategic Freight Group <quotes@shipsfg.com>",
         to,
         reply_to: quote.email,
-        subject: `New quote request: ${quote.service} - ${quote.name}`.replace(/\s+/g, " "),
+        subject,
         text,
+        html,
       }),
     });
     if (!res.ok) console.error("Quote email not sent:", res.status, await res.text());
