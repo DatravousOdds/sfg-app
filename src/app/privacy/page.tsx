@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-// Placeholders the business fills before launch (README, "Before launch").
 const LAST_UPDATED = "[DATE]";
 const WEBSITE_HOST = "[YOUR WEBSITE HOST]";
 

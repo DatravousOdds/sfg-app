@@ -27,7 +27,6 @@ function Arrow() {
 }
 
 export default function HomePage() {
-  // Inlined at build, so the page stays static. It decides both the launcher and the footer clearance.
   const tawkSrc = process.env.NEXT_PUBLIC_TAWK_EMBED_URL;
 
   return (

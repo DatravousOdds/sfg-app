@@ -1,7 +1,4 @@
-// tawk.to retries any non-2xx for up to 12 h with the same X-Hook-Event-Id, so every status is a
-// retry decision. 503 (config unset), 401 (bad signature) and 500 (insert failed) can land once fixed.
-// Everything else is 200, including duplicates (23505) and signed bodies we can't parse.
-// No "@/" imports, so `node --test` loads this file as is. No `runtime` export: cacheComponents forbids it.
+// tawk.to retries any non-2xx for up to 12 h with the same X-Hook-Event-Id, so every status is a retry decision.
 import { createClient } from "@supabase/supabase-js";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
@@ -32,6 +29,9 @@ const centralTime = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
+// Postgres error code: this event_id is already stored, so the delivery is a retry we saved.
+const alreadyStored = "23505";
+
 const roles = new Map<unknown, string>([
   ["v", "Visitor"],
   ["a", "Agent"],
@@ -51,7 +51,6 @@ export async function POST(request: Request): Promise<Response> {
     console.error("Chat backup rejected: bad X-Tawk-Signature.");
     return reply(401);
   }
-  // tawk.to signed it, so a retry would resend the same bytes for 12 h.
   if (verdict.kind === "unreadable") {
     console.error("Chat backup skipped: signed body is not a JSON object:", verdict.event_id);
     return reply(200);
@@ -70,14 +69,13 @@ export async function POST(request: Request): Promise<Response> {
     const supabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    // No .select(): anon has no read policy. 10 s answers well inside tawk.to's 30 s timeout.
+    // 10 s answers well inside tawk.to's 30 s timeout.
     const { error } = await supabase
       .from("chat_backups")
       .insert(row)
       .abortSignal(AbortSignal.timeout(10000));
-    // 23505: this event_id is already stored, so this is a retry of a delivery we saved.
     // Only error.message is logged: details can echo the row, which holds the chat.
-    if (error && error.code !== "23505") {
+    if (error && error.code !== alreadyStored) {
       console.error("Chat backup not saved:", row.event_id, error.message);
       return reply(500);
     }
@@ -91,7 +89,6 @@ export async function POST(request: Request): Promise<Response> {
 function readDelivery(raw: Buffer, headers: Headers, secret: string): Verdict {
   if (!signedBy(secret, raw, headers.get("x-tawk-signature"))) return { kind: "forged" };
 
-  // A retry resends the same bytes, so their hash is a stable dedupe key if the header is ever missing.
   const event_id =
     headers.get("x-hook-event-id")?.trim() || `sha256:${createHash("sha256").update(raw).digest("hex")}`;
   let body: unknown;
@@ -121,8 +118,6 @@ function signedBy(secret: string, raw: Buffer, header: string | null): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-// Field names come from tawk.to's docs and are unverified. A missing field becomes null or an empty
-// line, never a rejection: a non-2xx would make tawk.to retry for 12 h and then drop the chat.
 function fromTranscript(body: Json): Pick<ChatBackupRow, "visitor_email" | "visitor_name" | "transcript"> {
   const chat = child(body, "chat");
   const visitor = child(chat, "visitor");
@@ -155,7 +150,6 @@ function speaker(type: unknown, name: string | null): string {
   return name ? `${role} (${name})` : role;
 }
 
-// Staff are in Texas. A time we can't parse is shown as sent, so nothing is hidden.
 function central(time: unknown): string {
   const raw = text(time) ?? "";
   const date = new Date(raw);
@@ -171,7 +165,6 @@ function child(parent: Json, key: string): Json {
   return isJson(value) ? value : {};
 }
 
-// tawk.to ids may be numeric.
 function text(value: unknown): string | null {
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return typeof value === "string" && value.trim() ? value.trim() : null;

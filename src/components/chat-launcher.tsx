@@ -3,14 +3,6 @@
 import { useSyncExternalStore } from "react";
 import { getStatus, openChat, subscribe, type ChatStatus } from "@/lib/tawk-widget";
 
-/**
- * Our "Chat with us" button, a view of tawk-widget's status. Once tawk.to has loaded it renders
- * nothing, and tawk.to's own bubble (amber, bottom-right, set in its dashboard) is the one launcher.
- *
- * Loading uses aria-disabled, not `disabled`: a disabled button drops keyboard focus to <body>,
- * and the retry after a failure must stay one Enter away. At phone width CSS hides the label
- * visually, so it stays the accessible name at every width.
- */
 export function ChatLauncher({ src }: { src: string }) {
   const status = useSyncExternalStore(subscribe, getStatus, (): ChatStatus => "idle");
   if (status === "ready") return null;
@@ -27,6 +19,7 @@ export function ChatLauncher({ src }: { src: string }) {
       <button
         type="button"
         className="button primary chat-launcher"
+        // Loading uses aria-disabled, not `disabled`: a disabled button drops keyboard focus to <body>, and the retry after a failure must stay one Enter away.
         aria-disabled={loading || undefined}
         aria-busy={loading || undefined}
         onClick={() => openChat(src)}
