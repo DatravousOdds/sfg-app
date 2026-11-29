@@ -57,12 +57,12 @@ test("without a résumé, only saves, with one token", async () => {
   assert.equal(saved[0].turnstileToken, "token-1");
 });
 
-test("with a résumé, uploads then saves, giving each server call its own token", async () => {
+test("with a résumé, uploads then saves, using one spam-check token for the whole application", async () => {
   assert.equal(await sendApplication(values, "", pdf, takeToken), true);
   assert.deepEqual(prepared[0], [{ name: "cv.pdf", size: pdf.size }, "", "token-1"]);
   assert.deepEqual(puts, [{ url: "https://db.test/upload?token=t", type: "application/pdf" }]);
   assert.equal(saved[0].resumePath, ticket?.path);
-  assert.equal(saved[0].turnstileToken, "token-2");
+  assert.equal(tokens, 1);
 });
 
 test("a refused upload URL saves nothing", async () => {

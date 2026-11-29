@@ -6,6 +6,8 @@ let stored: Uint8Array | null = null;
 let insertResult: { error: { message: string } | null } = { error: null };
 let spamCheckPasses = true;
 const inserted: Record<string, unknown>[] = [];
+const savedPaths: string[] = [];
+let downloads = 0;
 const removed: string[] = [];
 const signed: string[] = [];
 const scheduled: (() => Promise<void>)[] = [];
@@ -21,7 +23,7 @@ mock.module("@supabase/supabase-js", {
             return { data: { signedUrl: `https://db.test/upload/${path}?token=t` }, error: null };
           },
           download: async () =>
-            stored ? { data: new Blob([stored as BlobPart]), error: null } : { data: null, error: { message: "Object not found" } },
+            ++downloads && stored ? { data: new Blob([stored as BlobPart]), error: null } : { data: null, error: { message: "Object not found" } },
           remove: async (paths: string[]) => {
             removed.push(...paths);
             return { data: [], error: null };
@@ -29,6 +31,11 @@ mock.module("@supabase/supabase-js", {
         }),
       },
       from: () => ({
+        select: () => ({
+          eq: (_column: string, value: string) => ({
+            abortSignal: async () => ({ count: savedPaths.includes(value) ? 1 : 0, error: null }),
+          }),
+        }),
         insert: (row: Record<string, unknown>) => {
           inserted.push(row);
           return { abortSignal: async () => insertResult };
@@ -62,7 +69,8 @@ beforeEach(() => {
   stored = null;
   insertResult = { error: null };
   spamCheckPasses = true;
-  for (const list of [inserted, removed, signed, scheduled, emails]) list.length = 0;
+  for (const list of [inserted, removed, signed, scheduled, emails, savedPaths]) list.length = 0;
+  downloads = 0;
   process.env.SUPABASE_URL = "https://db.test";
   process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
   process.env.SHIPSFG_RESEND_API_KEY = "re_test";
@@ -154,11 +162,25 @@ test("prepareResumeUpload refuses a filled honeypot or a failed spam check witho
   assert.equal(signed.length, 0);
 });
 
-test("refuses an application that fails the spam check before touching storage", async () => {
+test("refuses an application without a résumé that fails the spam check", async () => {
+  spamCheckPasses = false;
+  assert.deepEqual(await saveApplication(valid), { saved: false });
+  assert.equal(inserted.length, 0);
+});
+
+test("with a résumé, the upload step's spam check stands in: no second check on save", async () => {
   spamCheckPasses = false;
   stored = pdf;
+  assert.deepEqual(await saveApplication({ ...valid, resumePath: path, turnstileToken: "" }), { saved: true });
+  assert.equal(inserted[0].resume_path, path);
+});
+
+test("a replayed save of an already-saved résumé is refused without downloading it again", async () => {
+  stored = pdf;
+  savedPaths.push(path);
   assert.deepEqual(await saveApplication({ ...valid, resumePath: path }), { saved: false });
-  assert.equal(inserted.length + removed.length, 0);
+  assert.equal(downloads, 0);
+  assert.equal(inserted.length, 0);
 });
 
 test("refuses an application with no spam-check token", async () => {

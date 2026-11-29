@@ -49,7 +49,9 @@ export async function prepareResumeUpload(
 export async function saveApplication(input: ApplicationInput): Promise<{ saved: boolean }> {
   const app = parseApplication(input);
   if (!app) return { saved: false };
-  if (!(await passedSpamCheck(String(input.turnstileToken ?? "")))) return { saved: false };
+  // A résumé path only comes from prepareResumeUpload, which already ran the spam check, and is
+  // an unguessable UUID. A second check right after the upload often asks the visitor to click.
+  if (!app.resumePath && !(await passedSpamCheck(String(input.turnstileToken ?? "")))) return { saved: false };
 
   let resume: { filename: string; content: Uint8Array } | undefined;
   try {
@@ -57,6 +59,16 @@ export async function saveApplication(input: ApplicationInput): Promise<{ saved:
     if (!supabase) return { saved: false };
     // Timeouts, as in saveQuote: a hung call would leave the applicant on "Sending…" with no email-draft fallback.
     if (app.resumePath) {
+      // A replayed path would download up to 5 MB again only to hit the unique constraint.
+      const { count, error: lookupError } = await supabase
+        .from("job_applications")
+        .select("id", { count: "exact", head: true })
+        .eq("resume_path", app.resumePath)
+        .abortSignal(AbortSignal.timeout(8000));
+      if (lookupError || count) {
+        console.error("Application not saved:", lookupError?.message ?? "résumé already saved.");
+        return { saved: false };
+      }
       const { data, error } = await supabase.storage
         .from(bucket)
         .download(app.resumePath, {}, { signal: AbortSignal.timeout(15000) });

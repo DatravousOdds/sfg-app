@@ -95,7 +95,7 @@ export type ApplicationInput = Record<ApplicationField, string> & {
   website: string;
   /** Object name from prepareResumeUpload after a successful upload, else null. */
   resumePath: string | null;
-  /** A fresh Cloudflare Turnstile token, separate from the one prepareResumeUpload used. */
+  /** Cloudflare Turnstile token. Checked only without a résumé; prepareResumeUpload checks it otherwise. */
   turnstileToken: string;
 };
 

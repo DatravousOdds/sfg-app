@@ -56,6 +56,8 @@ create table if not exists job_applications (
 alter table job_applications enable row level security;
 revoke all on job_applications from anon, authenticated;
 grant insert on job_applications to service_role;
+-- saveApplication looks up a résumé path before downloading it, so a replayed save costs one query.
+grant select on job_applications to service_role;
 
 -- Résumé bucket ----------------------------------------------------------------
 
