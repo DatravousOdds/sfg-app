@@ -6,6 +6,9 @@
 -- grants are revoked, and the résumé bucket has no storage policies. A leaked publishable
 -- key can't write rows or touch résumés. The dashboard can read everything.
 
+begin;
+set local lock_timeout = '5s';
+
 -- Quote requests --------------------------------------------------------------
 
 create table if not exists quote_requests (
@@ -28,7 +31,6 @@ alter table quote_requests enable row level security;
 -- checks by calling the Data API directly. The server now uses the secret key, so close it.
 drop policy if exists "anon can insert quotes" on quote_requests;
 revoke all on quote_requests from anon, authenticated;
-grant insert on quote_requests to service_role;
 
 -- Job applications ("Join Our Team") -----------------------------------------
 
@@ -50,7 +52,6 @@ create table if not exists job_applications (
 
 alter table job_applications enable row level security;
 revoke all on job_applications from anon, authenticated;
-grant insert on job_applications to service_role;
 
 -- Résumé bucket ----------------------------------------------------------------
 
@@ -77,6 +78,11 @@ on conflict (id) do update set
 
 -- No storage.objects policies for "resumes" on purpose: uploads are authorized by the
 -- signed URL token, reads happen only in the dashboard or with the secret key.
+
+-- So the Data API sees job_applications right away instead of failing until it refreshes.
+notify pgrst, 'reload schema';
+
+commit;
 
 -- Orphaned résumés: the upload landed but the application was not saved (save failed, the
 -- file failed the server's checks, or the visitor closed the tab). List them with:
