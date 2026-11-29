@@ -42,8 +42,9 @@ create table if not exists chat_backups (
 
 alter table chat_backups enable row level security;
 
--- Insert only: the site never reads backups back.
+-- Insert only: the site never reads backups back, and backups can't be edited or deleted with the site's key.
 grant insert on table chat_backups to anon, authenticated;
+revoke update, delete, truncate on table chat_backups from anon, authenticated;
 
 drop policy if exists "anon can insert chat backups" on chat_backups;
 create policy "anon can insert chat backups" on chat_backups

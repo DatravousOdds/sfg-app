@@ -218,3 +218,15 @@ test("stores a transcript whose messages have unexpected shapes, hiding nothing 
   assert.match(lines[2], /later.*bot.*Hello there/);
   assert.deepEqual(inserted[0].row.payload, drifted);
 });
+
+test("strips NUL characters, which Postgres can't store, from every stored string", async () => {
+  const withNul = structuredClone(transcript);
+  withNul.chat.visitor.name = "Ja\u0000ne";
+  withNul.chat.messages[0].msg = "Dry van\u0000 please";
+  const res = await send(withNul);
+  assert.equal(res.status, 200);
+  const { row } = inserted[0];
+  assert.equal(row.visitor_name, "Jane");
+  assert.match(String(row.transcript), /Dry van please/);
+  assert.doesNotMatch(JSON.stringify(row), /\\u0000/);
+});

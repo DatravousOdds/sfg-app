@@ -93,7 +93,8 @@ function readDelivery(raw: Buffer, headers: Headers, secret: string): Verdict {
     headers.get("x-hook-event-id")?.trim() || `sha256:${createHash("sha256").update(raw).digest("hex")}`;
   let body: unknown;
   try {
-    body = JSON.parse(raw.toString("utf8"));
+    // Postgres text and jsonb reject NUL characters, so one would fail every retry.
+    body = JSON.parse(raw.toString("utf8"), (_key, value) => (typeof value === "string" ? value.replaceAll("\0", "") : value));
   } catch {
     return { kind: "unreadable", event_id };
   }
