@@ -3,6 +3,7 @@ import { beforeEach, mock, test } from "node:test";
 
 let insertResult: { error: { message: string } | null } = { error: null };
 let spamCheckPasses = true;
+let tokenHostname = "shipsfg.com";
 let emailStatus = 200;
 const inserted: unknown[] = [];
 const scheduled: (() => Promise<void>)[] = [];
@@ -43,6 +44,7 @@ const valid = {
 beforeEach(() => {
   insertResult = { error: null };
   spamCheckPasses = true;
+  tokenHostname = "shipsfg.com";
   emailStatus = 200;
   inserted.length = 0;
   scheduled.length = 0;
@@ -52,9 +54,10 @@ beforeEach(() => {
   process.env.SHIPSFG_RESEND_API_KEY = "re_test";
   process.env.OWNER_EMAIL = "owner@test.com";
   process.env.TURNSTILE_SECRET_KEY = "turnstile-secret";
+  process.env.TURNSTILE_HOSTNAMES = "www.shipsfg.com, shipsfg.com";
   mock.method(console, "error", () => {});
   mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
-    if (url.includes("turnstile")) return Response.json({ success: spamCheckPasses });
+    if (url.includes("turnstile")) return Response.json({ success: spamCheckPasses, hostname: tokenHostname });
     emails.push(JSON.parse(String(init?.body)));
     return new Response("{}", { status: emailStatus });
   });
@@ -103,11 +106,19 @@ test("rejects without saving when Cloudflare fails the spam check", async () => 
   assert.equal(inserted.length, 0);
 });
 
-test("rejects without saving when the spam check secret is not set", async () => {
-  delete process.env.TURNSTILE_SECRET_KEY;
+test("rejects without saving when the spam check token was made on another site", async () => {
+  tokenHostname = "localhost";
   assert.deepEqual(await saveQuote(valid), { saved: false });
   assert.equal(inserted.length, 0);
 });
+
+for (const name of ["TURNSTILE_SECRET_KEY", "TURNSTILE_HOSTNAMES"]) {
+  test(`rejects without saving when ${name} is not set`, async () => {
+    delete process.env[name];
+    assert.deepEqual(await saveQuote(valid), { saved: false });
+    assert.equal(inserted.length, 0);
+  });
+}
 
 test("does not save when Supabase is not configured", async () => {
   delete process.env.SUPABASE_URL;
