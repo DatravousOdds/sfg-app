@@ -1,8 +1,8 @@
 "use server";
 
 import { after } from "next/server";
-import { quoteEmail, type SavedQuote } from "./quote-email.ts";
-import { adminClient } from "./server.ts";
+import { quoteEmail } from "./quote-email.ts";
+import { adminClient, sendAlert } from "./server.ts";
 
 const services = [
   "Dedicated box trucks",
@@ -69,7 +69,7 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
       console.error("Quote not saved:", error.message);
       return { saved: false };
     }
-    after(() => emailOwner(quote));
+    after(() => sendAlert({ from: "Strategic Freight Group <quotes@shipsfg.com>", replyTo: quote.email, ...quoteEmail(quote) }));
     return { saved: true };
   } catch (error) {
     console.error("Quote not saved:", error);
@@ -103,36 +103,5 @@ async function passedTurnstile(token: string) {
   } catch (error) {
     console.error("Quote not saved: spam check errored:", error);
     return false;
-  }
-}
-
-// The quote is already saved, so a failed email is logged, never shown to the visitor.
-async function emailOwner(quote: SavedQuote) {
-  const key = process.env.SHIPSFG_RESEND_API_KEY;
-  const to = process.env.OWNER_EMAIL;
-  if (!key || !to) {
-    console.error("Quote email not sent: SHIPSFG_RESEND_API_KEY / OWNER_EMAIL are not set.");
-    return;
-  }
-
-  const { subject, text, html } = quoteEmail(quote);
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({
-        from: "Strategic Freight Group <quotes@shipsfg.com>",
-        to,
-        reply_to: quote.email,
-        subject,
-        text,
-        html,
-      }),
-    });
-    if (!res.ok) console.error("Quote email not sent:", res.status, await res.text());
-  } catch (error) {
-    console.error("Quote email not sent:", error);
   }
 }

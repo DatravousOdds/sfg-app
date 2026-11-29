@@ -71,6 +71,8 @@ export async function saveApplication(input: ApplicationInput): Promise<{ saved:
       const content = new Uint8Array(await data.arrayBuffer());
       if (content.length > RESUME_MAX_BYTES || !looksLike(ext, content)) {
         console.error("Application not saved: résumé failed the size or file-type check.");
+        // Not a résumé, so don't keep it; this also makes replaying the path fail at the download.
+        await supabase.storage.from(bucket).remove([app.resumePath]);
         return { saved: false };
       }
       resume = { filename: `Resume - ${app.name.replace(/[^\p{L}\p{N} .'-]/gu, "")}.${ext}`, content };

@@ -26,8 +26,10 @@ export type Alert = {
   subject: string;
   /** The visitor's address, already checked against the email pattern. */
   replyTo: string;
-  /** Plain text only, so visitor input never needs escaping. */
+  /** Plain-text body. Always sent. */
   text: string;
+  /** Optional HTML body. The caller must escape visitor input in it. */
+  html?: string;
   attachment?: { filename: string; content: Uint8Array };
 };
 
@@ -36,7 +38,7 @@ export type Alert = {
  * Never throws: a saved submission stays a success for the visitor even when the alert fails,
  * so every failure (env unset, timeout, non-2xx) is logged and swallowed here.
  */
-export async function sendAlert({ from, subject, replyTo, text, attachment }: Alert): Promise<void> {
+export async function sendAlert({ from, subject, replyTo, text, html, attachment }: Alert): Promise<void> {
   const kind = subject.split(":")[0];
   const key = process.env.SHIPSFG_RESEND_API_KEY;
   const to = process.env.OWNER_EMAIL;
@@ -54,6 +56,7 @@ export async function sendAlert({ from, subject, replyTo, text, attachment }: Al
         reply_to: replyTo,
         subject: subject.replace(/\s+/g, " ").trim(),
         text,
+        html,
         attachments: attachment && [
           { filename: attachment.filename, content: Buffer.from(attachment.content).toString("base64") },
         ],
