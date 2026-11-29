@@ -49,6 +49,8 @@ export function QuoteForm() {
       companyWebsite: String(data.get("companyWebsite") ?? ""),
       turnstileToken: String(data.get("cf-turnstile-response") ?? ""),
     };
+    setDraftHref(null);
+    setSaved(false);
     // Ask once; a second try goes on to the email draft, so a blocked widget is never a dead end.
     if (turnstileSiteKey && !quote.turnstileToken && !notice) {
       setNotice("Please wait a moment for the security check to finish, then send again.");
@@ -56,8 +58,6 @@ export function QuoteForm() {
     }
 
     setPending(true);
-    setDraftHref(null);
-    setSaved(false);
     setNotice(null);
     let stored = false;
     try {
