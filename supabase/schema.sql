@@ -1,5 +1,6 @@
 -- Quote requests for Strategic Freight Group.
--- The site inserts with the server-side anon key. There is no public read.
+-- Only the site's server writes here, with the secret key (service_role). The public keys get no access.
+-- Safe to re-run.
 
 create table if not exists quote_requests (
   id uuid primary key default gen_random_uuid(),
@@ -17,10 +18,7 @@ create table if not exists quote_requests (
 
 alter table quote_requests enable row level security;
 
--- Insert only: the site never reads quotes back.
-grant insert on table quote_requests to anon, authenticated;
-
+-- Insert only: the site never reads quotes back. service_role skips RLS, so it needs no policy.
+revoke all on table quote_requests from anon, authenticated;
+grant insert on table quote_requests to service_role;
 drop policy if exists "anon can insert quotes" on quote_requests;
-create policy "anon can insert quotes" on quote_requests
-  for insert to anon, authenticated
-  with check (true);

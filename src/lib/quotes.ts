@@ -46,9 +46,10 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   if (!(await passedTurnstile(input.turnstileToken))) return { saved: false };
 
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
+  // Only the secret key may insert, so nobody can skip the checks above by calling Supabase directly.
+  const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) {
-    console.error("Quote not saved: SUPABASE_URL / SUPABASE_ANON_KEY are not set.");
+    console.error("Quote not saved: SUPABASE_URL / SUPABASE_SECRET_KEY are not set.");
     return { saved: false };
   }
 
