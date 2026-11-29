@@ -84,7 +84,7 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   }
 }
 
-// Fails closed: without the secret, every visitor gets the email-draft fallback.
+// Fails closed: without the secret or hostnames, every visitor gets the email-draft fallback.
 async function passedTurnstile(token: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   const hostnames = process.env.TURNSTILE_HOSTNAMES;
