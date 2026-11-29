@@ -120,11 +120,13 @@ for (const name of ["TURNSTILE_SECRET_KEY", "TURNSTILE_HOSTNAMES"]) {
   });
 }
 
-test("does not save when Supabase is not configured", async () => {
-  delete process.env.SUPABASE_URL;
-  assert.deepEqual(await saveQuote(valid), { saved: false });
-  assert.equal(inserted.length, 0);
-});
+for (const name of ["SUPABASE_URL", "SUPABASE_SECRET_KEY"]) {
+  test(`does not save when ${name} is not set`, async () => {
+    delete process.env[name];
+    assert.deepEqual(await saveQuote(valid), { saved: false });
+    assert.equal(inserted.length, 0);
+  });
+}
 
 test("reports not saved and sends no email when the insert fails", async () => {
   insertResult = { error: { message: "TimeoutError" } };
