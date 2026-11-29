@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CareersSection } from "@/components/careers-section";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
 
@@ -12,10 +13,7 @@ const services = [
 ];
 
 const reviewHref =
-  "mailto:info@strategicfreights.com?subject=Customer%20Review%20-%20Strategic%20Freight%20Group&body=Hello%20Strategic%20Freight%20Group%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20share%20feedback%20about%20my%20experience.%0D%0A%0D%0AName%3A%20%0D%0ACompany%20%28optional%29%3A%20%0D%0AService%20used%3A%20%0D%0ARating%20%281%20to%205%29%3A%20%0D%0A%0D%0AMy%20review%3A%20%0D%0A%0D%0AMay%20you%20publish%20my%20review%20on%20your%20website%3F%20%28Yes%20%2F%20No%29%3A%20%0D%0AName%20or%20company%20you%20may%20display%20with%20it%3A%20";
-
-const careersHref =
-  "mailto:info@strategicfreights.com?subject=Careers%20-%20Join%20the%20Strategic%20Freight%20Group%20Team&body=Hello%20Strategic%20Freight%20Group%2C%0D%0A%0D%0AI%E2%80%99m%20interested%20in%20joining%20your%20team.%0D%0A%0D%0AName%3A%20%0D%0APhone%20number%3A%20%0D%0ALocation%3A%20%0D%0ARole%20or%20area%20of%20interest%3A%20%0D%0ARelevant%20experience%3A%20%0D%0AAvailability%3A%20%0D%0A%0D%0AA%20little%20about%20me%3A%20";
+  "mailto:info@shipsfg.com?subject=Customer%20Review%20-%20Strategic%20Freight%20Group&body=Hello%20Strategic%20Freight%20Group%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20share%20feedback%20about%20my%20experience.%0D%0A%0D%0AName%3A%20%0D%0ACompany%20%28optional%29%3A%20%0D%0AService%20used%3A%20%0D%0ARating%20%281%20to%205%29%3A%20%0D%0A%0D%0AMy%20review%3A%20%0D%0A%0D%0AMay%20you%20publish%20my%20review%20on%20your%20website%3F%20%28Yes%20%2F%20No%29%3A%20%0D%0AName%20or%20company%20you%20may%20display%20with%20it%3A%20";
 
 function Arrow() {
   return (
@@ -130,28 +128,18 @@ export default function HomePage() {
             <div className="contact-card">
               <p className="eyebrow">Freight Brokerage Team</p>
               <h3>Strategic Freight Group LLC</h3>
-              <p><a className="contact-email" href="mailto:info@strategicfreights.com">info@strategicfreights.com</a></p>
+              <p><a className="contact-email" href="mailto:info@shipsfg.com">info@shipsfg.com</a></p>
               <a className="button primary" href="tel:+12144523026">Call (214) 452-3026 <Arrow /></a>
             </div>
           </div>
           <QuoteForm />
         </section>
 
-        <section className="careers" id="careers" aria-labelledby="careers-title">
-          <div className="shell section careers-grid">
-            <div className="careers-copy">
-              <p className="eyebrow">05 / Careers</p>
-              <h2 id="careers-title">Join Our Team</h2>
-              <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
-            </div>
-            <div className="careers-action">
-              <h3>Let’s grow together.</h3>
-              <p>Tell us about your experience and the type of role you’re looking for. Start a conversation about opportunities with our growing team.</p>
-              <a className="button primary" href={careersHref}>Join Our Team <span aria-hidden="true">→</span></a>
-              <p className="careers-note">Email your introduction and attach your résumé to info@strategicfreights.com.</p>
-            </div>
-          </div>
-        </section>
+        <CareersSection>
+          <p className="eyebrow">05 / Careers</p>
+          <h2 id="careers-title">Join Our Team</h2>
+          <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
+        </CareersSection>
       </main>
       <footer>
         <div className="shell footer">

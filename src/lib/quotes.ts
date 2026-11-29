@@ -1,6 +1,9 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
+import { after } from "next/server";
+import { quoteEmail } from "./quote-email.ts";
+import { EMAIL } from "./application-rules.ts";
+import { adminClient, passedSpamCheck, sendAlert } from "./server.ts";
 
 const services = [
   "Dedicated box trucks",
@@ -23,6 +26,7 @@ export type QuoteInput = {
   dates: string;
   details: string;
   companyWebsite: string;
+  turnstileToken: string;
 };
 
 function clip(value: string, max: number) {
@@ -39,17 +43,14 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   if (!name || !email || !details || !services.includes(service as (typeof services)[number])) {
     return { saved: false };
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { saved: false };
-
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) return { saved: false };
+  if (!EMAIL.test(email)) return { saved: false };
+  if (!(await passedSpamCheck(input.turnstileToken))) return { saved: false };
 
   try {
-    const supabase = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { error } = await supabase.from("quote_requests").insert({
+    // Secret key: public write access to quote_requests is removed (supabase/schema.sql).
+    const supabase = adminClient();
+    if (!supabase) return { saved: false };
+    const quote = {
       name,
       company: clip(input.company, 140) || null,
       email,
@@ -59,9 +60,20 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
       delivery: clip(input.delivery, 160) || null,
       dates: clip(input.dates, 200) || null,
       details,
-    });
-    return { saved: !error };
-  } catch {
+    };
+    // A hung insert would leave the visitor on "Sending…" with no email-draft fallback.
+    const { error } = await supabase
+      .from("quote_requests")
+      .insert(quote)
+      .abortSignal(AbortSignal.timeout(8000));
+    if (error) {
+      console.error("Quote not saved:", error.message);
+      return { saved: false };
+    }
+    after(() => sendAlert({ from: "Strategic Freight Group <quotes@shipsfg.com>", replyTo: quote.email, ...quoteEmail(quote) }));
+    return { saved: true };
+  } catch (error) {
+    console.error("Quote not saved:", error);
     return { saved: false };
   }
 }
