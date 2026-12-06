@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Turnstile, takeToken } from "@/components/turnstile";
+import { EMAIL } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
 import { saveQuote } from "@/lib/quotes";
 
@@ -38,7 +39,7 @@ export function QuoteForm() {
       delivery: String(data.get("delivery") ?? ""),
       dates: String(data.get("dates") ?? ""),
       details: String(data.get("details") ?? ""),
-      companyWebsite: String(data.get("companyWebsite") ?? ""),
+      companyWebsite: String(data.get("website") ?? ""),
     };
     setDraftHref(null);
     setSaved(false);
@@ -83,8 +84,9 @@ export function QuoteForm() {
       <h3 id="quote-form-title">Let’s plan your next move.</h3>
       <p className="form-intro">Complete the details below and our team will follow up. Fields marked * are required.</p>
       <div className="hp" aria-hidden="true">
-        <label htmlFor="company-website">Company website</label>
-        <input id="company-website" name="companyWebsite" tabIndex={-1} autoComplete="off" />
+        {/* Not "company…": Chrome autofill fills that with the Company field and the quote reads as spam. */}
+        <label htmlFor="quote-website">Website</label>
+        <input id="quote-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="form-grid">
         <div className="form-field">
@@ -97,7 +99,7 @@ export function QuoteForm() {
         </div>
         <div className="form-field">
           <label htmlFor="quote-email">Email *</label>
-          <input id="quote-email" name="email" type="email" autoComplete="email" maxLength={254} required />
+          <input id="quote-email" name="email" type="email" autoComplete="email" pattern={EMAIL.source} maxLength={254} required />
         </div>
         <div className="form-field">
           <label htmlFor="quote-phone">Phone</label>

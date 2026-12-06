@@ -27,7 +27,7 @@ export function adminClient(): SupabaseClient | null {
 export type Alert = {
   /** Sender, such as "Strategic Freight Group Careers <careers@shipsfg.com>". */
   from: string;
-  /** "<kind>: <detail>". Logs carry only the kind, so they hold no visitor data. */
+  /** "<kind>: <detail>", or fixed text. Logs carry only what comes before the first colon. */
   subject: string;
   /** Recipient. Defaults to OWNER_EMAIL. */
   to?: string;
@@ -87,7 +87,10 @@ export async function passedSpamCheck(token: string): Promise<boolean> {
     console.error("Spam check not run: set TURNSTILE_SECRET_KEY and TURNSTILE_HOSTNAMES.");
     return false;
   }
-  if (!token) return false;
+  if (!token) {
+    console.error("Spam check failed: the browser sent no token.");
+    return false;
+  }
 
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {

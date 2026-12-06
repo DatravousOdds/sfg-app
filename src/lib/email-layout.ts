@@ -7,7 +7,7 @@ export const paper = "#f6f3eb";
 export const white = "#fffcf5";
 export const amber = "#f2b365";
 export const line = "#d9d9ce";
-const dark = "#102632";
+export const dark = "#102632";
 
 export type Field = [label: string, value: string | null];
 
