@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    // The home page's inline script adds a class to <html> before React hydrates.
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
