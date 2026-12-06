@@ -11,7 +11,7 @@ let downloads = 0;
 const removed: string[] = [];
 const signed: string[] = [];
 const scheduled: (() => Promise<void>)[] = [];
-const emails: { from: string; reply_to: string; text: string; attachments?: { filename: string; content: string }[] }[] = [];
+const emails: { from: string; to: string; reply_to: string; subject: string; text: string; html: string; attachments?: { filename: string; content: string }[] }[] = [];
 
 mock.module("@supabase/supabase-js", {
   namedExports: {
@@ -103,9 +103,25 @@ test("saves an application without a résumé and alerts the owner with no attac
   assert.equal(inserted.length, 1);
   assert.equal(inserted[0].resume_path, null);
   await scheduled[0]();
+  assert.equal(emails[0].to, "owner@test.com");
   assert.equal(emails[0].reply_to, "ada@example.com");
   assert.match(emails[0].from, /careers@shipsfg\.com/);
   assert.equal(emails[0].attachments, undefined);
+  assert.match(emails[0].html, /None sent/);
+});
+
+test("emails the applicant a confirmation that replies to the owner and repeats nothing they wrote", async () => {
+  assert.deepEqual(await saveApplication({ ...valid, experience: "Visit http://spam.example now" }), { saved: true });
+  await scheduled[0]();
+  assert.equal(emails.length, 2);
+  const thanks = emails.find((email) => email.to === "ada@example.com");
+  assert.ok(thanks);
+  assert.equal(thanks.reply_to, "owner@test.com");
+  assert.equal(thanks.attachments, undefined);
+  assert.match(thanks.html, /Thanks for applying, Ada\./);
+  assert.match(thanks.text, /didn’t attach a résumé/);
+  assert.ok(!thanks.html.includes("spam.example") && !thanks.text.includes("spam.example"));
+  assert.ok(!thanks.text.includes("Dispatch"));
 });
 
 test("saves an application with a real PDF and attaches it to the alert", async () => {
@@ -114,6 +130,9 @@ test("saves an application with a real PDF and attaches it to the alert", async 
   assert.equal(inserted[0].resume_path, path);
   await scheduled[0]();
   assert.deepEqual(emails[0].attachments, [{ filename: "Resume - Ada Lovelace.pdf", content: Buffer.from(pdf).toString("base64") }]);
+  assert.match(emails[0].html, /Attached: <strong>Resume - Ada Lovelace\.pdf<\/strong>/);
+  assert.match(emails[1].text, /Your résumé came through too\./);
+  assert.equal(emails[1].attachments, undefined);
 });
 
 test("refuses and deletes a 'résumé' whose bytes aren't the claimed type", async () => {
