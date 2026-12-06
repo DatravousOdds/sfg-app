@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { applicationAlertEmail, applicationThanksEmail } from "./application-email";
+import { applicationAlertEmail, applicationConfirmation } from "./application-email";
 import {
   RESUME_MAX_BYTES,
   checkResume,
@@ -111,7 +111,7 @@ export async function saveApplication(input: ApplicationInput): Promise<{ saved:
     Promise.all([
       sendAlert({ from, replyTo: app.email, attachment: resume, ...applicationAlertEmail(app, resume?.filename ?? null) }),
       // The public inbox, not OWNER_EMAIL, which may be private: anyone can get this email.
-      sendAlert({ from, to: app.email, replyTo: "info@shipsfg.com", ...applicationThanksEmail(app, Boolean(resume)) }),
+      sendAlert({ from, to: app.email, replyTo: "info@shipsfg.com", ...applicationConfirmation({ name: app.name, hasResume: Boolean(resume) }) }),
     ]),
   );
   return { saved: true };

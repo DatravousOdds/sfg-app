@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applicationAlertEmail, applicationThanksEmail, firstName } from "./application-email.ts";
+import { applicationAlertEmail, applicationConfirmation } from "./application-email.ts";
+import { firstName } from "./email-layout.ts";
 
 const app = {
   name: "Ada <b>Lovelace</b>",
@@ -29,11 +30,11 @@ test("greets by first name only when it looks like a name", () => {
   assert.equal(firstName("Supercalifragilisticexpialidocious"), "");
   assert.equal(firstName("प्रिया Sharma"), "प्रिया");
   assert.equal(firstName("Jose\u0301 Diaz"), "José");
-  assert.equal(applicationThanksEmail({ ...app, name: "www.spam.example" }, true).html.includes("spam"), false);
+  assert.equal(applicationConfirmation({ name: "www.spam.example", hasResume: true }).html.includes("spam"), false);
 });
 
 test("the confirmation's subject holds no applicant text, so logs stay clean", () => {
-  assert.equal(applicationThanksEmail(app, false).subject.includes("Ada"), false);
+  assert.equal(applicationConfirmation({ name: app.name, hasResume: false }).subject.includes("Ada"), false);
 });
 
 test("reply links encode the address, so a crafted one can't add cc or a body to the draft", () => {
