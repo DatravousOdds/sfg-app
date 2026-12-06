@@ -82,14 +82,14 @@ export function ApplicationForm() {
             <input type="radio" name="team" checked={team === "office"} onChange={() => setTeam("office")} />
             <span>
               <strong>Office team</strong>
-              <span>Sales, dispatch or operations. Apply with the form below.</span>
+              <span>Sales, dispatch or operations. Apply right here.</span>
             </span>
           </label>
           <label className="team-option">
             <input type="radio" name="team" checked={team === "driver"} onChange={() => setTeam("driver")} />
             <span>
               <strong>Driver</strong>
-              <span>Sign up through our onboarding packet on carrierpacket.link.</span>
+              <span>Sign up through our onboarding packet.</span>
             </span>
           </label>
         </div>
@@ -102,9 +102,9 @@ export function ApplicationForm() {
       {team === "driver" ? (
         <div className="team-next">
           <p className="driver-title">Drivers onboard on carrierpacket.link</p>
-          <p className="form-note">Fill out your information in our onboarding packet, not this form. It opens in a new tab.</p>
+          <p className="form-note" id="driver-onboarding-note">Fill out your information in our onboarding packet, not this form. It opens in a new tab.</p>
           <div className="form-submit">
-            <a className="button primary" href={driverOnboarding} target="_blank" rel="noopener">
+            <a className="button primary" href={driverOnboarding} target="_blank" rel="noopener" aria-describedby="driver-onboarding-note">
               Start Driver Onboarding
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M4 12l8-8M5 4h7v7" />
