@@ -60,3 +60,5 @@ The first query matches the email from the chat form. If it finds nothing, searc
 ## Before launch
 
 Have the business confirm the wording of `/privacy`, then fill `[DATE]` and `[YOUR WEBSITE HOST]` at the top of `src/app/privacy/page.tsx`.
+
+The site's address for search engines is `SITE_URL` in `src/lib/site.ts` (`https://shipsfg.com`). If the live site uses `www.`, change it there and redirect the other host to it in Netlify. After launch, add the site to Google Search Console and submit `https://shipsfg.com/sitemap.xml`.

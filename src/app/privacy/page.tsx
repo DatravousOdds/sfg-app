@@ -6,8 +6,9 @@ const LAST_UPDATED = "[DATE]";
 const WEBSITE_HOST = "[YOUR WEBSITE HOST]";
 
 export const metadata: Metadata = {
-  title: "Privacy notice | Strategic Freight Group LLC",
+  title: "Privacy notice",
   description: "What Strategic Freight Group LLC collects through shipsfg.com, why, who handles it, and how to ask for it to be deleted.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
