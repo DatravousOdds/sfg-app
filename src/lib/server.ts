@@ -49,7 +49,7 @@ export async function sendAlert({ from, to, subject, replyTo, text, html, attach
   const kind = subject.split(":")[0];
   const key = process.env.SHIPSFG_RESEND_API_KEY;
   const owner = process.env.OWNER_EMAIL;
-  if (!key || !owner) {
+  if (!key || !(to ?? owner)) {
     console.error(`${kind} email not sent: set SHIPSFG_RESEND_API_KEY and OWNER_EMAIL.`);
     return;
   }

@@ -5,6 +5,7 @@ import { RESUME_PATH } from "./application-rules.ts";
 let stored: Uint8Array | null = null;
 let insertResult: { error: { message: string } | null } = { error: null };
 let spamCheckPasses = true;
+let resendFailsFor: string | null = null;
 const inserted: Record<string, unknown>[] = [];
 const savedPaths: string[] = [];
 let downloads = 0;
@@ -69,6 +70,7 @@ beforeEach(() => {
   stored = null;
   insertResult = { error: null };
   spamCheckPasses = true;
+  resendFailsFor = null;
   for (const list of [inserted, removed, signed, scheduled, emails, savedPaths]) list.length = 0;
   downloads = 0;
   process.env.SUPABASE_URL = "https://db.test";
@@ -80,8 +82,9 @@ beforeEach(() => {
   mock.method(console, "error", () => {});
   mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
     if (url.includes("turnstile")) return Response.json({ success: spamCheckPasses, hostname: "shipsfg.com" });
-    emails.push(JSON.parse(String(init?.body)));
-    return new Response("{}", { status: 200 });
+    const email = JSON.parse(String(init?.body));
+    emails.push(email);
+    return new Response("{}", { status: email.to === resendFailsFor ? 500 : 200 });
   });
 });
 
@@ -116,7 +119,7 @@ test("emails the applicant a confirmation that replies to the owner and repeats 
   assert.equal(emails.length, 2);
   const thanks = emails.find((email) => email.to === "ada@example.com");
   assert.ok(thanks);
-  assert.equal(thanks.reply_to, "owner@test.com");
+  assert.equal(thanks.reply_to, "info@shipsfg.com");
   assert.equal(thanks.attachments, undefined);
   assert.match(thanks.html, /Thanks for applying, Ada\./);
   assert.match(thanks.text, /didn’t attach a résumé/);
@@ -205,4 +208,18 @@ test("a replayed save of an already-saved résumé is refused without downloadin
 test("refuses an application with no spam-check token", async () => {
   assert.deepEqual(await saveApplication({ ...valid, turnstileToken: "" }), { saved: false });
   assert.equal(inserted.length, 0);
+});
+
+test("one email failing doesn't stop the other", async () => {
+  resendFailsFor = "owner@test.com";
+  assert.deepEqual(await saveApplication(valid), { saved: true });
+  await scheduled[0]();
+  assert.deepEqual(emails.map((email) => email.to).sort(), ["ada@example.com", "owner@test.com"]);
+});
+
+test("the applicant still gets a confirmation when OWNER_EMAIL is unset", async () => {
+  delete process.env.OWNER_EMAIL;
+  assert.deepEqual(await saveApplication(valid), { saved: true });
+  await scheduled[0]();
+  assert.deepEqual(emails.map((email) => email.to), ["ada@example.com"]);
 });

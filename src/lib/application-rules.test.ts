@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  EMAIL,
   LABELS,
   RESUME_MAX_BYTES,
   RESUME_TYPES,
@@ -48,6 +49,10 @@ test("parseApplication rejects bots, missing required fields, bad emails and for
     { ...valid, name: "   " },
     { ...valid, experience: "" },
     { ...valid, email: "jane@localhost" },
+    { ...valid, email: "You_won_$500<victim@gmail.example>" },
+    { ...valid, email: "jane@example.com,boss@rival.example" },
+    { ...valid, email: '"jane"@example.com' },
+    { ...valid, email: "jane@[127.0.0.1]" },
     { ...valid, resumePath: `../${uuid}.pdf` },
     { ...valid, resumePath: `${uuid}.exe` },
     { ...valid, resumePath: 42 },
@@ -105,4 +110,12 @@ test("the resumes bucket limits in schema.sql match the form's rules", () => {
   assert.ok(bucket, "resumes bucket insert not found in schema.sql");
   assert.equal(Number(bucket[1]), RESUME_MAX_BYTES);
   assert.deepEqual([...bucket[2].matchAll(/'([^']+)'/g)].map((m) => m[1]), Object.values(RESUME_TYPES));
+});
+
+test("EMAIL keeps ordinary addresses and works as the form's pattern, which browsers compile with the v flag", () => {
+  const pattern = new RegExp(`^(?:${EMAIL.source})$`, "v");
+  for (const ok of ["jane@example.com", "first.last+tag@mail.example.co.uk", "o'neil@example.com", "a?b@example.com"]) {
+    assert.ok(EMAIL.test(ok) && pattern.test(ok), ok);
+  }
+  assert.equal(pattern.test("Prize<victim@gmail.example>"), false);
 });

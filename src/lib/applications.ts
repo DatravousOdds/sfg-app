@@ -110,8 +110,8 @@ export async function saveApplication(input: ApplicationInput): Promise<{ saved:
   after(() =>
     Promise.all([
       sendAlert({ from, replyTo: app.email, attachment: resume, ...applicationAlertEmail(app, resume?.filename ?? null) }),
-      // Replies to the confirmation reach OWNER_EMAIL.
-      sendAlert({ from, to: app.email, ...applicationThanksEmail(app, Boolean(resume)) }),
+      // The public inbox, not OWNER_EMAIL, which may be private: anyone can get this email.
+      sendAlert({ from, to: app.email, replyTo: "info@shipsfg.com", ...applicationThanksEmail(app, Boolean(resume)) }),
     ]),
   );
   return { saved: true };
