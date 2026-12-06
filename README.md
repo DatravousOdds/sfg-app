@@ -61,4 +61,4 @@ The first query matches the email from the chat form. If it finds nothing, searc
 
 Have the business confirm the wording of `/privacy`. Whenever the wording changes, update the "Last updated" date at the top of `src/app/privacy/page.tsx`.
 
-The site's address for search engines is `SITE_URL` in `src/lib/site.ts` (`https://shipsfg.com`). If the live site uses `www.`, change it there and redirect the other host to it in Netlify. After launch, add the site to Google Search Console and submit `https://shipsfg.com/sitemap.xml`.
+The site's address for search engines is `SITE_URL` in `src/lib/site.ts` (`https://shipsfg.com`; `www` redirects there). Add the site to Google Search Console and submit `https://shipsfg.com/sitemap.xml`. A new page needs an entry in `src/app/sitemap.ts` and its own `alternates.canonical`; `npm test` fails until it has both.
