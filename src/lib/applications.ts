@@ -10,6 +10,7 @@ import {
   type ApplicationInput,
   type ResumeExt,
 } from "./application-rules";
+import { applicationConfirmation } from "./quote-email";
 import { adminClient, passedSpamCheck, sendAlert } from "./server";
 
 const bucket = "resumes";
@@ -106,21 +107,26 @@ export async function saveApplication(input: ApplicationInput): Promise<{ saved:
     return { saved: false };
   }
 
+  const from = "Strategic Freight Group Careers <careers@shipsfg.com>";
   after(() =>
-    sendAlert({
-      from: "Strategic Freight Group Careers <careers@shipsfg.com>",
-      subject: `New job application: ${app.name}`,
-      replyTo: app.email,
-      text: [
-        "Someone applied through the Join Our Team form on shipsfg.com.",
-        "",
-        ...applicationLines(app),
-        "",
-        resume ? "Résumé attached." : "No résumé was sent.",
-        "Reply to this email to answer the applicant directly. The application is also saved in Supabase.",
-      ].join("\n"),
-      attachment: resume,
-    }),
+    Promise.all([
+      sendAlert({
+        from,
+        subject: `New job application: ${app.name}`,
+        replyTo: app.email,
+        text: [
+          "Someone applied through the Join Our Team form on shipsfg.com.",
+          "",
+          ...applicationLines(app),
+          "",
+          resume ? "Résumé attached." : "No résumé was sent.",
+          "Reply to this email to answer the applicant directly. The application is also saved in Supabase.",
+        ].join("\n"),
+        attachment: resume,
+      }),
+      // The applicant's copy. Their replies go to OWNER_EMAIL.
+      sendAlert({ from, to: app.email, ...applicationConfirmation({ name: app.name, hasResume: Boolean(resume) }) }),
+    ]),
   );
   return { saved: true };
 }

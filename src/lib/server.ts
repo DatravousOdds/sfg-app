@@ -27,10 +27,12 @@ export function adminClient(): SupabaseClient | null {
 export type Alert = {
   /** Sender, such as "Strategic Freight Group Careers <careers@shipsfg.com>". */
   from: string;
-  /** "<kind>: <detail>". Logs carry only the kind, so they hold no visitor data. */
+  /** "<kind>: <detail>", or fixed text. Logs carry only what comes before the first colon. */
   subject: string;
-  /** The visitor's address, already checked against the email pattern. */
-  replyTo: string;
+  /** Recipient. Left out: OWNER_EMAIL. Any other address must already pass the email pattern. */
+  to?: string;
+  /** Where replies go. Left out: OWNER_EMAIL. Otherwise the visitor's checked address. */
+  replyTo?: string;
   /** Plain-text body. Always sent. */
   text: string;
   /** Optional HTML body. The caller must escape visitor input in it. */
@@ -39,15 +41,15 @@ export type Alert = {
 };
 
 /**
- * Emails a new-submission alert to OWNER_EMAIL through Resend's REST API.
+ * Emails OWNER_EMAIL (or `to`) through Resend's REST API.
  * Never throws: a saved submission stays a success for the visitor even when the alert fails,
  * so every failure (env unset, timeout, non-2xx) is logged and swallowed here.
  */
-export async function sendAlert({ from, subject, replyTo, text, html, attachment }: Alert): Promise<void> {
+export async function sendAlert({ from, subject, to, replyTo, text, html, attachment }: Alert): Promise<void> {
   const kind = subject.split(":")[0];
   const key = process.env.SHIPSFG_RESEND_API_KEY;
-  const to = process.env.OWNER_EMAIL;
-  if (!key || !to) {
+  const owner = process.env.OWNER_EMAIL;
+  if (!key || !owner) {
     console.error(`${kind} alert not sent: set SHIPSFG_RESEND_API_KEY and OWNER_EMAIL.`);
     return;
   }
@@ -57,8 +59,8 @@ export async function sendAlert({ from, subject, replyTo, text, html, attachment
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from,
-        to,
-        reply_to: replyTo,
+        to: to ?? owner,
+        reply_to: replyTo ?? owner,
         subject: subject.replace(/\s+/g, " ").trim(),
         text,
         html,
@@ -85,7 +87,10 @@ export async function passedSpamCheck(token: string): Promise<boolean> {
     console.error("Spam check not run: set TURNSTILE_SECRET_KEY and TURNSTILE_HOSTNAMES.");
     return false;
   }
-  if (!token) return false;
+  if (!token) {
+    console.error("Spam check failed: the browser sent no token.");
+    return false;
+  }
 
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {

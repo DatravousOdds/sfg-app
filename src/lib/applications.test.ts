@@ -11,7 +11,7 @@ let downloads = 0;
 const removed: string[] = [];
 const signed: string[] = [];
 const scheduled: (() => Promise<void>)[] = [];
-const emails: { from: string; reply_to: string; text: string; attachments?: { filename: string; content: string }[] }[] = [];
+const emails: { from: string; to: string; reply_to: string; subject: string; text: string; attachments?: { filename: string; content: string }[] }[] = [];
 
 mock.module("@supabase/supabase-js", {
   namedExports: {
@@ -106,6 +106,11 @@ test("saves an application without a résumé and alerts the owner with no attac
   assert.equal(emails[0].reply_to, "ada@example.com");
   assert.match(emails[0].from, /careers@shipsfg\.com/);
   assert.equal(emails[0].attachments, undefined);
+  assert.equal(emails.length, 2);
+  assert.equal(emails[1].to, "ada@example.com");
+  assert.equal(emails[1].reply_to, "owner@test.com");
+  assert.equal(emails[1].subject, "We received your application");
+  assert.match(emails[1].text, /Résumé: Not included/);
 });
 
 test("saves an application with a real PDF and attaches it to the alert", async () => {
@@ -114,6 +119,9 @@ test("saves an application with a real PDF and attaches it to the alert", async 
   assert.equal(inserted[0].resume_path, path);
   await scheduled[0]();
   assert.deepEqual(emails[0].attachments, [{ filename: "Resume - Ada Lovelace.pdf", content: Buffer.from(pdf).toString("base64") }]);
+  // The applicant's copy confirms the résumé but doesn't send it back.
+  assert.match(emails[1].text, /Résumé: Included/);
+  assert.equal(emails[1].attachments, undefined);
 });
 
 test("refuses and deletes a 'résumé' whose bytes aren't the claimed type", async () => {
