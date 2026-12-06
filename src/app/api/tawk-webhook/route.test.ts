@@ -230,3 +230,17 @@ test("strips NUL characters, which Postgres can't store, from every stored strin
   assert.match(String(row.transcript), /Dry van please/);
   assert.doesNotMatch(JSON.stringify(row), /\\u0000/);
 });
+
+test("rejects a body over 1 MB with 413 before reading it", async () => {
+  const raw = JSON.stringify(transcript);
+  const headers = new Headers({ "content-length": "1000001", "x-tawk-signature": sign(raw), "x-hook-event-id": "evt_1" });
+  const res = await POST(new Request("https://shipsfg.test/api/tawk-webhook", { method: "POST", headers, body: raw }));
+  assert.equal(res.status, 413);
+  assert.equal(inserted.length, 0);
+});
+
+test("acknowledges a ticket that staff opened in tawk.to with 200 and stores nothing", async () => {
+  const res = await send({ ...ticket, requester: { ...ticket.requester, type: "agent" } });
+  assert.equal(res.status, 200);
+  assert.equal(inserted.length, 0);
+});

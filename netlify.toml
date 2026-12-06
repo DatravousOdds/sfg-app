@@ -4,7 +4,8 @@
 
 [build.environment]
   # Turnstile hostnames are public domain names (e.g. shipsfg.com), not secrets.
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_TURNSTILE_SITE_KEY,OWNER_EMAIL,TURNSTILE_HOSTNAMES"
+  # The tawk.to embed URL is public too: it is built into the home page so the chat button can load it.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_TURNSTILE_SITE_KEY,NEXT_PUBLIC_TAWK_EMBED_URL,OWNER_EMAIL,TURNSTILE_HOSTNAMES"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
