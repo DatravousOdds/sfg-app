@@ -121,8 +121,8 @@ test("emails the applicant a confirmation that replies to the owner and repeats 
   assert.ok(thanks);
   assert.equal(thanks.reply_to, "info@shipsfg.com");
   assert.equal(thanks.attachments, undefined);
-  assert.match(thanks.html, /Thanks for applying, Ada\./);
-  assert.match(thanks.text, /didn’t attach a résumé/);
+  assert.match(thanks.html, /Thanks, Ada\. We have your application\./);
+  assert.match(thanks.text, /Résumé: Not included/);
   assert.ok(!thanks.html.includes("spam.example") && !thanks.text.includes("spam.example"));
   assert.ok(!thanks.text.includes("Dispatch"));
 });
@@ -134,7 +134,7 @@ test("saves an application with a real PDF and attaches it to the alert", async 
   await scheduled[0]();
   assert.deepEqual(emails[0].attachments, [{ filename: "Resume - Ada Lovelace.pdf", content: Buffer.from(pdf).toString("base64") }]);
   assert.match(emails[0].html, /Attached: <strong>Resume - Ada Lovelace\.pdf<\/strong>/);
-  assert.match(emails[1].text, /Your résumé came through too\./);
+  assert.match(emails[1].text, /Résumé: Included/);
   assert.equal(emails[1].attachments, undefined);
 });
 
