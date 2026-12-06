@@ -1,8 +1,25 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
 import { Waterfall } from "@/components/waterfall";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// Business details for search engines. Add a street address or MC/DOT numbers here once the business confirms them.
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Strategic Freight Group LLC",
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  email: "info@shipsfg.com",
+  telephone: "+1-214-452-3026",
+  address: { "@type": "PostalAddress", addressRegion: "TX", addressCountry: "US" },
+  areaServed: { "@type": "Country", name: "United States" },
+};
 
 const services = [
   ["01", "Dedicated box trucks", "Arrange dedicated box truck service for palletized freight, local deliveries, and recurring routes."],
@@ -29,6 +46,7 @@ export default function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
       <a className="skip" href="#main">Skip to content</a>
       <header>
         <div className="shell header">

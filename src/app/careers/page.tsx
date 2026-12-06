@@ -4,8 +4,9 @@ import Link from "next/link";
 import { CareersSection } from "@/components/careers-section";
 
 export const metadata: Metadata = {
-  title: "Join Our Team | Strategic Freight Group LLC",
+  title: "Join Our Team",
   description: "Apply to join Strategic Freight Group, a Texas freight brokerage. Tell us about your experience and send your résumé online.",
+  alternates: { canonical: "/careers" },
 };
 
 export default function CareersPage() {
