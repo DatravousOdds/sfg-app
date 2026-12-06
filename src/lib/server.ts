@@ -29,8 +29,8 @@ export type Alert = {
   from: string;
   /** "<kind>: <detail>". Logs carry only the kind, so they hold no visitor data. */
   subject: string;
-  /** The visitor's address, already checked against the email pattern. */
-  replyTo: string;
+  /** The visitor's address, already checked against the email pattern. None when they gave only a phone. */
+  replyTo?: string;
   /** Plain-text body. Always sent. */
   text: string;
   /** Optional HTML body. The caller must escape visitor input in it. */

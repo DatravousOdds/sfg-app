@@ -1,7 +1,8 @@
 export type SavedQuote = {
   name: string;
   company: string | null;
-  email: string;
+  /** Null only for chat requests that gave a phone number instead. */
+  email: string | null;
   phone: string | null;
   service: string;
   pickup: string | null;
@@ -51,7 +52,7 @@ export function quoteEmail(quote: SavedQuote) {
     "Details:",
     quote.details,
     "",
-    "Reply to this email to answer the customer directly.",
+    quote.email ? "Reply to this email to answer the customer directly." : "No email given. Call the customer back.",
   ].join("\n");
 
   const link = (href: string, label: string) =>
@@ -91,9 +92,9 @@ ${route ? `<p style="margin:6px 0 0;font-size:15px;color:${line}">${escape(route
 ${section("Customer", table(rows(contact)))}
 ${section("Shipment", table(rows(shipment)))}
 ${section("Details", `<p style="margin:0;padding:14px 16px;background:${paper};border-left:3px solid ${amber};font-size:15px;line-height:1.55;white-space:pre-wrap">${escape(quote.details)}</p>`)}
-<p style="margin:28px 0 0"><a href="mailto:${escape(quote.email)}" style="display:inline-block;padding:12px 20px;background:${amber};color:${ink};font-weight:700;font-size:14px;text-decoration:none">Reply to ${escape(quote.name)} →</a></p>
+<p style="margin:28px 0 0"><a href="${escape(quote.email ? `mailto:${quote.email}` : `tel:${(quote.phone ?? "").replace(/[^+\d]/g, "")}`)}" style="display:inline-block;padding:12px 20px;background:${amber};color:${ink};font-weight:700;font-size:14px;text-decoration:none">${quote.email ? "Reply to" : "Call"} ${escape(quote.name)} →</a></p>
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid ${line};font-size:12px;color:${muted}">Sent from the quote form on shipsfg.com. Replying to this email goes straight to the customer.</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid ${line};font-size:12px;color:${muted}">Sent from shipsfg.com.${quote.email ? " Replying to this email goes straight to the customer." : ""}</td></tr>
 </table>
 </td></tr></table>
 </body></html>`;

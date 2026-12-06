@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { CareersSection } from "@/components/careers-section";
-import { ChatLauncher } from "@/components/chat-launcher";
+import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
 
@@ -144,7 +144,7 @@ export default function HomePage() {
           <p>Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
         </CareersSection>
       </main>
-      <footer className={tawkSrc ? "has-chat" : undefined}>
+      <footer className="has-chat">
         <div className="shell footer">
           <strong>Strategic Freight Group LLC</strong>
           <span className="footer-links">
@@ -154,7 +154,7 @@ export default function HomePage() {
           </span>
         </div>
       </footer>
-      {tawkSrc && <ChatLauncher src={tawkSrc} />}
+      <ChatAssistant tawkSrc={tawkSrc} />
     </>
   );
 }
