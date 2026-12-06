@@ -16,7 +16,7 @@ create table if not exists quote_requests (
   created_at timestamptz not null default now(),
   name text not null,
   company text,
-  email text not null,
+  email text,
   phone text,
   service text not null,
   pickup text,
@@ -24,6 +24,11 @@ create table if not exists quote_requests (
   dates text,
   details text not null
 );
+
+-- The chat assistant asks for "phone or email", so a request can come with only a phone number.
+alter table quote_requests alter column email drop not null;
+alter table quote_requests drop constraint if exists quote_requests_email_or_phone;
+alter table quote_requests add constraint quote_requests_email_or_phone check (email is not null or phone is not null);
 
 alter table quote_requests enable row level security;
 

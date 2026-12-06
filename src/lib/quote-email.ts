@@ -3,7 +3,8 @@ import { button, confirmation, day, emailPage, mailto, quoteBlock, rows, section
 export type SavedQuote = {
   name: string;
   company: string | null;
-  email: string;
+  /** Null only for chat requests that gave a phone number instead. */
+  email: string | null;
   phone: string | null;
   service: string;
   pickup: string | null;
@@ -40,7 +41,7 @@ export function quoteEmail(quote: SavedQuote) {
     "Details:",
     quote.details,
     "",
-    "Reply to this email to answer the customer directly.",
+    quote.email ? "Reply to this email to answer the customer directly." : "No email given. Call the customer back.",
   ].join("\n");
 
   const html = emailPage({
@@ -51,9 +52,11 @@ export function quoteEmail(quote: SavedQuote) {
       section("Customer", rows(contact)),
       section("Shipment", rows(shipment)),
       section("Details", quoteBlock(quote.details)),
-      button(mailto(quote.email), `Reply to ${quote.name}`),
+      quote.email
+        ? button(mailto(quote.email), `Reply to ${quote.name}`)
+        : button(`tel:${(quote.phone ?? "").replace(/[^+\d]/g, "")}`, `Call ${quote.name}`),
     ].join("\n"),
-    footer: "Sent from the quote form on shipsfg.com. Replying to this email goes straight to the customer.",
+    footer: `Sent from shipsfg.com.${quote.email ? " Replying to this email goes straight to the customer." : ""}`,
   });
 
   return { subject, text, html };

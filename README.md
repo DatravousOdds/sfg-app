@@ -25,12 +25,18 @@ Quotes are in Table editor > `quote_requests`. Applications are in Table editor 
 
 Without the Supabase values nothing is stored and every visitor gets the email draft; without the Turnstile values the same is true for quotes and job applications. Failed saves and failed emails are logged on the server.
 
+## Chat assistant
+
+"Chat with us" opens a scripted assistant (no AI) that asks a shipper about their load one question at a time, reads the answers back, and saves them as a quote request, with the same spam check and owner email as the quote form. Chat requests show "Chat assistant" as the service, have the answers in `details`, and may have a phone number instead of an email. The questions are in [`src/lib/chat-script.ts`](src/lib/chat-script.ts). They are a draft until the business approves them.
+
+Run [`supabase/schema.sql`](supabase/schema.sql) again after updating: it lets a quote request have a phone number without an email. Until then, chat requests that give only a phone number fail, and the visitor is asked to call or email instead.
+
 ## Live chat
 
-The home page has a "Chat with us" button. tawk.to's script loads only when someone clicks it, so visitors who never click get no tawk.to cookies. After the first click, tawk.to's own bubble replaces the button. If tawk.to can't load (ad blockers often block it), the visitor sees the email address and phone number instead.
+tawk.to's script loads only when someone chooses "Chat with a person" in the assistant, so visitors who never do get no tawk.to cookies. Then tawk.to's own window replaces the assistant. If tawk.to can't load (ad blockers often block it), the visitor still has the phone number and email address.
 
 1. First confirm that tawk.to's free plan includes webhooks (Administration → Settings → Webhooks). Chat works without them, but nothing is backed up.
-2. In tawk.to, open Administration → Chat Widget and copy the `src` URL from the widget code (`https://embed.tawk.to/…/…`) into `NEXT_PUBLIC_TAWK_EMBED_URL`. The site reads it at build time, so rebuild and redeploy after you change it. Without it there is no chat button.
+2. In tawk.to, open Administration → Chat Widget and copy the `src` URL from the widget code (`https://embed.tawk.to/…/…`) into `NEXT_PUBLIC_TAWK_EMBED_URL`. The site reads it at build time, so rebuild and redeploy after you change it. Without it the assistant offers only the phone number and email.
 3. Set these in the tawk.to dashboard:
    - The widget bubble is amber (#f2b365) and sits bottom-right.
    - The pre-chat form requires email, with name optional, and shows the line "We save chat transcripts. See shipsfg.com/privacy." The offline form shows the same line.

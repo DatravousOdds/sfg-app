@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChatLauncher } from "@/components/chat-launcher";
+import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
 import { Waterfall } from "@/components/waterfall";
@@ -160,7 +160,7 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <footer className={tawkSrc ? "has-chat" : undefined}>
+      <footer className="has-chat">
         <div className="shell footer">
           <strong>Strategic Freight Group LLC</strong>
           <span className="footer-links">
@@ -170,7 +170,7 @@ export default function HomePage() {
           </span>
         </div>
       </footer>
-      {tawkSrc && <ChatLauncher src={tawkSrc} />}
+      <ChatAssistant tawkSrc={tawkSrc} />
       <Waterfall />
     </>
   );

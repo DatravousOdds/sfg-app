@@ -34,7 +34,7 @@ export default function PrivacyPage() {
 
         <h2>What we collect</h2>
         <ul>
-          <li><strong>Quote requests:</strong> your name, company, email, phone, the service you need, pickup and delivery locations, dates, and load details.</li>
+          <li><strong>Quote requests</strong> from the quote form or the chat assistant: your name, company, email, phone, the service you need, pickup and delivery locations, dates, and load details. The chat assistant saves your answers only when you finish and it sends them.</li>
           <li><strong>Job applications:</strong> your name, email, phone, location, the role you’re interested in, your availability, what you tell us about your experience, and your résumé if you attach one.</li>
           <li><strong>Live chat:</strong> your email, your name if you give it, and the messages you send, including messages you leave after hours. tawk.to also records technical details, such as your IP address and approximate location.</li>
           <li><strong>Emails you send us,</strong> such as reviews or job inquiries.</li>
@@ -54,8 +54,8 @@ export default function PrivacyPage() {
         <p>These companies handle the information only to provide their service to us. We don’t share it with anyone else unless the law requires it.</p>
 
         <h2>Cookies and tracking</h2>
-        <p>Our home page and careers page load Cloudflare Turnstile, the spam check on the quote and job application forms, as soon as the page opens. Turnstile sends Cloudflare technical details about your browser and device, such as your IP address, so Cloudflare can tell people from bots.</p>
-        <p>The chat doesn’t load until you click “Chat with us.” Once you do, tawk.to stores cookies and similar data in your browser so your conversation continues as you move around the site.</p>
+        <p>Our home page and careers page load Cloudflare Turnstile, the spam check on the quote form, chat assistant and job application form, as soon as the page opens. Turnstile sends Cloudflare technical details about your browser and device, such as your IP address, so Cloudflare can tell people from bots.</p>
+        <p>“Chat with us” opens our chat assistant, which runs on this website and doesn’t use tawk.to. Live chat with our team doesn’t load until you choose “Chat with a person.” Once you do, tawk.to stores cookies and similar data in your browser so your conversation continues as you move around the site.</p>
         <p>We don’t use advertising or analytics tools. This website doesn’t respond to “Do Not Track” signals from your browser.</p>
 
         <h2>How long we keep it</h2>
