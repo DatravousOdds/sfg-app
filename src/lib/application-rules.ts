@@ -28,9 +28,10 @@ export const LABELS: Record<ApplicationField, string> = {
   experience: "Experience and a bit about you",
 };
 
-/** Same check as saveQuote. The form uses `EMAIL.source` as the input's `pattern`, so the browser
- *  rejects `a@b` before uploading a résumé for an application the server would refuse. */
-export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Same check as saveQuote and the form's `pattern` (compiled with the v flag, hence the escaped brackets).
+ *  Refuses `<>()[]\,;:"`, which make "Prize<victim@x.co>" or a list: the applicant's confirmation goes here. */
+const ATOM = String.raw`[^\s@<>\(\)\[\]\\,;:"]+`;
+export const EMAIL = new RegExp(`^${ATOM}@${ATOM}\\.${ATOM}$`);
 
 /** 5 MiB. Equal to file_size_limit on the "resumes" bucket (test-enforced). */
 export const RESUME_MAX_BYTES = 5 * 1024 * 1024;

@@ -63,7 +63,7 @@ beforeEach(() => {
   });
 });
 
-test("saves a valid quote, trimmed, and emails the owner with reply-to set to the customer", async () => {
+test("saves a valid quote, trimmed, emails the owner, and sends the customer a confirmation", async () => {
   assert.deepEqual(await saveQuote(valid), { saved: true });
   assert.deepEqual(inserted, [
     {
@@ -81,10 +81,13 @@ test("saves a valid quote, trimmed, and emails the owner with reply-to set to th
 
   assert.equal(scheduled.length, 1);
   await scheduled[0]();
-  assert.equal(emails.length, 1);
+  assert.equal(emails.length, 2);
   assert.equal(emails[0].to, "owner@test.com");
   assert.equal(emails[0].reply_to, "ada@example.com");
   assert.equal(emails[0].subject, "New quote request: Dry vans - Ada");
+  assert.equal(emails[1].to, "ada@example.com");
+  assert.equal(emails[1].reply_to, "info@shipsfg.com");
+  assert.equal(emails[1].subject, "We received your quote request");
 });
 
 for (const [why, change] of [

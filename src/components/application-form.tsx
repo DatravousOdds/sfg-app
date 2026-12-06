@@ -73,7 +73,7 @@ export function ApplicationForm() {
   }
 
   return (
-    <form className="quote-form wf" onSubmit={onSubmit} aria-labelledby="application-form-title">
+    <form className="quote-form" onSubmit={onSubmit} aria-labelledby="application-form-title">
       <h3 id="application-form-title">Let’s grow together.</h3>
       <fieldset className="team-pick">
         <legend>Which team are you joining?</legend>

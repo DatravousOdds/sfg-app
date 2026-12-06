@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { quoteEmail } from "./quote-email.ts";
+import { quoteConfirmation, quoteEmail } from "./quote-email.ts";
 
 const quote = {
   name: "Ada <script>",
@@ -30,3 +30,17 @@ test("shows the route, links email and phone, and leaves out blank fields", () =
   assert.ok(!text.includes("Company:"));
   assert.ok(!text.includes("Dates or term:"));
 });
+
+test("the customer's copy greets by first name and repeats nothing else they typed", () => {
+  // 03:00 UTC on Dec 7 is still Dec 6 in Central time.
+  const { subject, html, text } = quoteConfirmation(quote, new Date("2026-12-07T03:00:00Z"));
+  assert.equal(subject, "We received your quote request");
+  assert.ok(html.includes("Thanks, Ada. We have your quote request."));
+  assert.ok(!html.includes("script"));
+  assert.ok(html.includes("Dry vans") && text.includes("Sent: December 6, 2026"));
+  for (const typed of ["20 pallets", "Dallas, TX", "Houston, TX", "555-0100"]) {
+    assert.ok(!html.includes(typed) && !text.includes(typed), typed);
+  }
+});
+  const spam = quoteConfirmation({ ...quote, name: "http://spam.example" });
+  assert.ok(!spam.html.includes("spam.example") && spam.text.startsWith("Thanks. We have"));
