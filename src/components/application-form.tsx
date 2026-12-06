@@ -30,6 +30,8 @@ export function ApplicationForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Enter on a focused radio submits the form, even while the office section is hidden.
+    if (team !== "office") return;
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
 
