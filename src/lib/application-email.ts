@@ -1,10 +1,11 @@
 import { applicationLines, type Application } from "./application-rules.ts";
-import { button, emailPage, escape, link, muted, paragraph, quoteBlock, rows, section, type Field } from "./email-layout.ts";
+import { button, emailPage, escape, link, mailto, muted, paragraph, quoteBlock, rows, section, type Field } from "./email-layout.ts";
 
 /** First name for a greeting, or "" when the name doesn't look like one (a URL or a sentence typed in to spam). */
 export function firstName(name: string) {
-  const first = name.trim().split(/\s+/)[0] ?? "";
-  return /^\p{L}[\p{L}'’-]{0,29}$/u.test(first) ? first : "";
+  const first = name.normalize("NFC").trim().split(/\s+/)[0] ?? "";
+  // \p{M}: combining marks, as in Devanagari names or a decomposed "é".
+  return /^\p{L}[\p{L}\p{M}'’-]{0,29}$/u.test(first) ? first : "";
 }
 
 /** The owner's alert for a new application. */
@@ -37,7 +38,7 @@ export function applicationAlertEmail(app: Application, resumeFile: string | nul
         "Résumé",
         `<p style="margin:0;font-size:15px">${resumeFile ? `Attached: <strong>${escape(resumeFile)}</strong>` : `<span style="color:${muted}">None sent. Ask for one when you reply.</span>`}</p>`,
       ),
-      button(`mailto:${app.email}`, `Reply to ${firstName(app.name) || app.name}`),
+      button(mailto(app.email), `Reply to ${firstName(app.name) || app.name}`),
     ].join("\n"),
     footer: "Sent from the Join Our Team form on shipsfg.com. Replying goes straight to the applicant. The application is also saved in Supabase.",
   });

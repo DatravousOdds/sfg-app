@@ -27,9 +27,17 @@ test("greets by first name only when it looks like a name", () => {
   assert.equal(firstName("http://spam.example"), "");
   assert.equal(firstName("Click here to win"), "Click");
   assert.equal(firstName("Supercalifragilisticexpialidocious"), "");
+  assert.equal(firstName("प्रिया Sharma"), "प्रिया");
+  assert.equal(firstName("Jose\u0301 Diaz"), "José");
   assert.equal(applicationThanksEmail({ ...app, name: "www.spam.example" }, true).html.includes("spam"), false);
 });
 
 test("the confirmation's subject holds no applicant text, so logs stay clean", () => {
   assert.equal(applicationThanksEmail(app, false).subject.includes("Ada"), false);
+});
+
+test("reply links encode the address, so a crafted one can't add cc or a body to the draft", () => {
+  const { html } = applicationAlertEmail({ ...app, email: "a?cc=boss@rival.example" }, null);
+  assert.ok(html.includes('href="mailto:a%3Fcc%3Dboss@rival.example"'));
+  assert.ok(!html.includes("mailto:a?cc="));
 });

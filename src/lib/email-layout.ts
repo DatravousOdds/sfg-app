@@ -15,12 +15,17 @@ export function escape(value: string) {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
+/** RFC 6068: an unencoded "?" or "&" in the address would add headers (cc, body) to the reply draft. */
+export function mailto(address: string) {
+  return `mailto:${encodeURIComponent(address).replace(/%40/g, "@")}`;
+}
+
 export function link(href: string, label: string) {
   return `<a href="${escape(href)}" style="color:${ink};text-decoration:underline">${escape(label)}</a>`;
 }
 
 function cell(label: string, value: string) {
-  if (label === "Email") return link(`mailto:${value}`, value);
+  if (label === "Email") return link(mailto(value), value);
   if (label === "Phone") return link(`tel:${value.replace(/[^+\d]/g, "")}`, value);
   return escape(value);
 }
@@ -63,7 +68,7 @@ export function button(href: string, label: string) {
 /** A whole email: the company name on a navy strip, then the heading and body. `body` and `footer` are HTML the caller has already escaped. */
 export function emailPage(page: { preview: string; title: string; subtitle?: string; body: string; footer: string }) {
   return `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:${paper}">
 <div style="display:none;max-height:0;overflow:hidden">${escape(page.preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${paper};padding:24px 12px"><tr><td align="center">

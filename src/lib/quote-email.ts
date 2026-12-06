@@ -1,4 +1,4 @@
-import { button, emailPage, quoteBlock, rows, section, textRows, type Field } from "./email-layout.ts";
+import { button, emailPage, mailto, quoteBlock, rows, section, textRows, type Field } from "./email-layout.ts";
 
 export type SavedQuote = {
   name: string;
@@ -51,7 +51,7 @@ export function quoteEmail(quote: SavedQuote) {
       section("Customer", rows(contact)),
       section("Shipment", rows(shipment)),
       section("Details", quoteBlock(quote.details)),
-      button(`mailto:${quote.email}`, `Reply to ${quote.name}`),
+      button(mailto(quote.email), `Reply to ${quote.name}`),
     ].join("\n"),
     footer: "Sent from the quote form on shipsfg.com. Replying to this email goes straight to the customer.",
   });
