@@ -29,9 +29,9 @@ export type Alert = {
   from: string;
   /** "<kind>: <detail>", or fixed text. Logs carry only what comes before the first colon. */
   subject: string;
-  /** Recipient. Left out: OWNER_EMAIL. Any other address must already pass the email pattern. */
+  /** Recipient. Defaults to OWNER_EMAIL. */
   to?: string;
-  /** Where replies go. Left out: OWNER_EMAIL. Otherwise the visitor's checked address. */
+  /** Where replies go. Defaults to OWNER_EMAIL. A visitor's address must already match the email pattern. */
   replyTo?: string;
   /** Plain-text body. Always sent. */
   text: string;
@@ -41,16 +41,16 @@ export type Alert = {
 };
 
 /**
- * Emails OWNER_EMAIL (or `to`) through Resend's REST API.
+ * Sends an email through Resend's REST API: a new-submission alert to OWNER_EMAIL, or with `to`, a note to a visitor.
  * Never throws: a saved submission stays a success for the visitor even when the alert fails,
  * so every failure (env unset, timeout, non-2xx) is logged and swallowed here.
  */
-export async function sendAlert({ from, subject, to, replyTo, text, html, attachment }: Alert): Promise<void> {
+export async function sendAlert({ from, to, subject, replyTo, text, html, attachment }: Alert): Promise<void> {
   const kind = subject.split(":")[0];
   const key = process.env.SHIPSFG_RESEND_API_KEY;
   const owner = process.env.OWNER_EMAIL;
-  if (!key || !owner) {
-    console.error(`${kind} alert not sent: set SHIPSFG_RESEND_API_KEY and OWNER_EMAIL.`);
+  if (!key || !(to ?? owner)) {
+    console.error(`${kind} email not sent: set SHIPSFG_RESEND_API_KEY and OWNER_EMAIL.`);
     return;
   }
   try {
@@ -70,9 +70,9 @@ export async function sendAlert({ from, subject, to, replyTo, text, html, attach
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) console.error(`${kind} alert not sent:`, res.status, await res.text());
+    if (!res.ok) console.error(`${kind} email not sent:`, res.status, await res.text());
   } catch (error) {
-    console.error(`${kind} alert not sent:`, error);
+    console.error(`${kind} email not sent:`, error);
   }
 }
 

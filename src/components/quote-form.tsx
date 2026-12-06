@@ -80,7 +80,7 @@ export function QuoteForm() {
   }
 
   return (
-    <form className="quote-form" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
+    <form className="quote-form wf" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
       <h3 id="quote-form-title">Let’s plan your next move.</h3>
       <p className="form-intro">Complete the details below and our team will follow up. Fields marked * are required.</p>
       <div className="hp" aria-hidden="true">

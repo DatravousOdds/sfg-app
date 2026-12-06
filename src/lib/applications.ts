@@ -1,16 +1,15 @@
 "use server";
 
 import { after } from "next/server";
+import { applicationAlertEmail, applicationThanksEmail } from "./application-email";
 import {
   RESUME_MAX_BYTES,
-  applicationLines,
   checkResume,
   looksLike,
   parseApplication,
   type ApplicationInput,
   type ResumeExt,
 } from "./application-rules";
-import { applicationConfirmation } from "./quote-email";
 import { adminClient, passedSpamCheck, sendAlert } from "./server";
 
 const bucket = "resumes";
@@ -110,22 +109,9 @@ export async function saveApplication(input: ApplicationInput): Promise<{ saved:
   const from = "Strategic Freight Group Careers <careers@shipsfg.com>";
   after(() =>
     Promise.all([
-      sendAlert({
-        from,
-        subject: `New job application: ${app.name}`,
-        replyTo: app.email,
-        text: [
-          "Someone applied through the Join Our Team form on shipsfg.com.",
-          "",
-          ...applicationLines(app),
-          "",
-          resume ? "Résumé attached." : "No résumé was sent.",
-          "Reply to this email to answer the applicant directly. The application is also saved in Supabase.",
-        ].join("\n"),
-        attachment: resume,
-      }),
-      // The applicant's copy. Their replies go to OWNER_EMAIL.
-      sendAlert({ from, to: app.email, ...applicationConfirmation({ name: app.name, hasResume: Boolean(resume) }) }),
+      sendAlert({ from, replyTo: app.email, attachment: resume, ...applicationAlertEmail(app, resume?.filename ?? null) }),
+      // The public inbox, not OWNER_EMAIL, which may be private: anyone can get this email.
+      sendAlert({ from, to: app.email, replyTo: "info@shipsfg.com", ...applicationThanksEmail(app, Boolean(resume)) }),
     ]),
   );
   return { saved: true };

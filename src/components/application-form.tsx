@@ -7,6 +7,8 @@ import { shortenForDraft } from "@/lib/draft";
 import { sendApplication } from "@/lib/send-application";
 
 const inbox = "info@shipsfg.com";
+/** Drivers don't use this form: they fill out the onboarding packet on this outside site. */
+const driverOnboarding = "https://carrierpacket.link/a/p";
 
 type Status =
   | { kind: "editing" }
@@ -24,9 +26,12 @@ function draftHref(values: Record<ApplicationField, string>): string {
 export function ApplicationForm() {
   const [status, setStatus] = useState<Status>({ kind: "editing" });
   const [resume, setResume] = useState<File | null>(null);
+  const [team, setTeam] = useState<"office" | "driver" | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Enter on a focused radio submits the form, even while the office section is hidden.
+    if (team !== "office") return;
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
 
@@ -70,67 +75,111 @@ export function ApplicationForm() {
   return (
     <form className="quote-form" onSubmit={onSubmit} aria-labelledby="application-form-title">
       <h3 id="application-form-title">Let’s grow together.</h3>
-      <p className="form-intro">Tell us about yourself and the role you want. Fields marked * are required.</p>
-      <div className="hp" aria-hidden="true">
-        <label htmlFor="application-website">Website</label>
-        <input id="application-website" name="website" tabIndex={-1} autoComplete="off" />
-      </div>
-      <fieldset>
-        <legend className="eyebrow">About you</legend>
-        <div className="form-grid">
-          <div className="form-field">
-            <label htmlFor="application-name">Your name *</label>
-            <input id="application-name" name="name" autoComplete="name" maxLength={LIMITS.name} required />
-          </div>
-          <div className="form-field">
-            <label htmlFor="application-email">Email *</label>
-            <input id="application-email" name="email" type="email" autoComplete="email" pattern={EMAIL.source} maxLength={LIMITS.email} required />
-          </div>
-          <div className="form-field">
-            <label htmlFor="application-phone">Phone</label>
-            <input id="application-phone" name="phone" type="tel" autoComplete="tel" maxLength={LIMITS.phone} />
-          </div>
-          <div className="form-field">
-            <label htmlFor="application-location">Location</label>
-            <input id="application-location" name="location" placeholder="City, state" maxLength={LIMITS.location} />
-          </div>
+      <fieldset className="team-pick">
+        <legend>Which team are you joining?</legend>
+        <div className="team-options">
+          <label className="team-option">
+            <input type="radio" name="team" checked={team === "office"} onChange={() => setTeam("office")} />
+            <span>
+              <strong>Office team</strong>
+              <span>Sales, dispatch or operations. Apply right here.</span>
+            </span>
+          </label>
+          <label className="team-option">
+            <input type="radio" name="team" checked={team === "driver"} onChange={() => setTeam("driver")} />
+            <span>
+              <strong>Driver</strong>
+              <span>Sign up through our onboarding packet.</span>
+            </span>
+          </label>
         </div>
       </fieldset>
-      <fieldset>
-        <legend className="eyebrow">The role you want</legend>
-        <div className="form-grid">
-          <div className="form-field">
-            <label htmlFor="application-role">Role or area of interest</label>
-            <input id="application-role" name="role" placeholder="Sales, dispatch, operations…" maxLength={LIMITS.role} />
-          </div>
-          <div className="form-field">
-            <label htmlFor="application-availability">Availability</label>
-            <input id="application-availability" name="availability" placeholder="Start date, full or part-time" maxLength={LIMITS.availability} />
-          </div>
-          <div className="form-field form-wide">
-            <label htmlFor="application-experience">Experience and a bit about you *</label>
-            <textarea id="application-experience" name="experience" rows={5} placeholder="Past roles, skills, and what you’re looking for" maxLength={LIMITS.experience} required />
-          </div>
-          <ResumeField file={resume} onChange={setResume} />
-        </div>
-      </fieldset>
-      <Turnstile />
-      <div className="form-submit">
-        <button className="button primary" type="submit" disabled={status.kind === "sending"}>
-          {status.kind === "sending" ? "Sending…" : "Join Our Team"} <span aria-hidden="true">→</span>
-        </button>
+      {team === null ? (
         <p className="form-note">
-          Or email us at <a className="contact-email" href={`mailto:${inbox}`}>{inbox}</a>
+          Questions first? Email <a className="contact-email" href={`mailto:${inbox}`}>{inbox}</a>
         </p>
-      </div>
-      {status.kind === "draft" ? (
-        <div className="quote-draft" role="alert">
-          <p><strong>We couldn’t send your application online.</strong></p>
-          <p>Your answers are in an email draft instead. Open it, then send it from your email app.</p>
-          {status.resumeName ? <p><strong>Attach your résumé ({status.resumeName}) before you send it.</strong></p> : null}
-          <a className="button primary" href={status.href}>Open Email Draft <span aria-hidden="true">→</span></a>
+      ) : null}
+      {team === "driver" ? (
+        <div className="team-next">
+          <p className="driver-title">Drivers onboard on carrierpacket.link</p>
+          <p className="form-note" id="driver-onboarding-note">Fill out your information in our onboarding packet, not this form. It opens in a new tab.</p>
+          <div className="form-submit">
+            <a className="button primary" href={driverOnboarding} target="_blank" rel="noopener" aria-describedby="driver-onboarding-note">
+              Start Driver Onboarding
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M4 12l8-8M5 4h7v7" />
+              </svg>
+            </a>
+            <p className="form-note">
+              Questions? Email <a className="contact-email" href={`mailto:${inbox}`}>{inbox}</a>
+            </p>
+          </div>
         </div>
       ) : null}
+      {/* Hidden, not removed, so switching to Driver and back keeps what they typed. */}
+      <div className="team-next" hidden={team !== "office"}>
+        <p className="form-intro">Tell us about yourself and the role you want. Fields marked * are required.</p>
+        <div className="hp" aria-hidden="true">
+          <label htmlFor="application-website">Website</label>
+          <input id="application-website" name="website" tabIndex={-1} autoComplete="off" />
+        </div>
+        <fieldset>
+          <legend className="eyebrow">About you</legend>
+          <div className="form-grid">
+            <div className="form-field">
+              <label htmlFor="application-name">Your name *</label>
+              <input id="application-name" name="name" autoComplete="name" maxLength={LIMITS.name} required />
+            </div>
+            <div className="form-field">
+              <label htmlFor="application-email">Email *</label>
+              <input id="application-email" name="email" type="email" autoComplete="email" pattern={EMAIL.source} maxLength={LIMITS.email} required />
+            </div>
+            <div className="form-field">
+              <label htmlFor="application-phone">Phone</label>
+              <input id="application-phone" name="phone" type="tel" autoComplete="tel" maxLength={LIMITS.phone} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="application-location">Location</label>
+              <input id="application-location" name="location" placeholder="City, state" maxLength={LIMITS.location} />
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="eyebrow">The role you want</legend>
+          <div className="form-grid">
+            <div className="form-field">
+              <label htmlFor="application-role">Role or area of interest</label>
+              <input id="application-role" name="role" placeholder="Sales, dispatch, operations…" maxLength={LIMITS.role} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="application-availability">Availability</label>
+              <input id="application-availability" name="availability" placeholder="Start date, full or part-time" maxLength={LIMITS.availability} />
+            </div>
+            <div className="form-field form-wide">
+              <label htmlFor="application-experience">Experience and a bit about you *</label>
+              <textarea id="application-experience" name="experience" rows={5} placeholder="Past roles, skills, and what you’re looking for" maxLength={LIMITS.experience} required />
+            </div>
+            <ResumeField file={resume} onChange={setResume} />
+          </div>
+        </fieldset>
+        <Turnstile />
+        <div className="form-submit">
+          <button className="button primary" type="submit" disabled={status.kind === "sending"}>
+            {status.kind === "sending" ? "Sending…" : "Join Our Team"} <span aria-hidden="true">→</span>
+          </button>
+          <p className="form-note">
+            Or email us at <a className="contact-email" href={`mailto:${inbox}`}>{inbox}</a>
+          </p>
+        </div>
+        {status.kind === "draft" ? (
+          <div className="quote-draft" role="alert">
+            <p><strong>We couldn’t send your application online.</strong></p>
+            <p>Your answers are in an email draft instead. Open it, then send it from your email app.</p>
+            {status.resumeName ? <p><strong>Attach your résumé ({status.resumeName}) before you send it.</strong></p> : null}
+            <a className="button primary" href={status.href}>Open Email Draft <span aria-hidden="true">→</span></a>
+          </div>
+        ) : null}
+      </div>
     </form>
   );
 }

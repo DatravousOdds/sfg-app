@@ -81,8 +81,8 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
     after(() =>
       Promise.all([
         sendAlert({ from, replyTo: quote.email, ...quoteEmail(quote) }),
-        // The customer's copy. Their replies go to OWNER_EMAIL.
-        sendAlert({ from, to: quote.email, ...quoteConfirmation(quote) }),
+        // The public inbox, not OWNER_EMAIL, which may be private: anyone can get this email.
+        sendAlert({ from, to: quote.email, replyTo: "info@shipsfg.com", ...quoteConfirmation(quote) }),
       ]),
     );
     return { saved: true };

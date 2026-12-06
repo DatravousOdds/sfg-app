@@ -86,7 +86,7 @@ test("saves a valid quote, trimmed, emails the owner, and sends the customer a c
   assert.equal(emails[0].reply_to, "ada@example.com");
   assert.equal(emails[0].subject, "New quote request: Dry vans - Ada");
   assert.equal(emails[1].to, "ada@example.com");
-  assert.equal(emails[1].reply_to, "owner@test.com");
+  assert.equal(emails[1].reply_to, "info@shipsfg.com");
   assert.equal(emails[1].subject, "We received your quote request");
 });
 
