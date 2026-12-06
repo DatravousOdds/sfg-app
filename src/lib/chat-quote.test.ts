@@ -77,12 +77,13 @@ test("saves the answers as a chat quote request and emails the team, replying to
   assert.equal(emails[0].subject, "New quote request: Chat assistant - Alex Rivera");
 });
 
-test("a phone number alone is enough; the email to the team has no reply-to and says to call", async () => {
+test("a phone number alone is enough; the email to the team says to call and replies stay with the owner", async () => {
   assert.deepEqual(await saveChatQuote({ answers: { ...answers, contact: "(214) 555-0100" }, turnstileToken: "token" }), { saved: true });
   assert.equal(inserted[0].email, null);
   assert.equal(inserted[0].phone, "(214) 555-0100");
   await scheduled[0]();
-  assert.equal(emails[0].reply_to, undefined);
+  // No customer address, so sendAlert falls back to OWNER_EMAIL.
+  assert.equal(emails[0].reply_to, "owner@test.com");
   assert.match(emails[0].text, /Call the customer back/);
 });
 

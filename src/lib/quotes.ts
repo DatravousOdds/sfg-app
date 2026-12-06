@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { quoteEmail } from "./quote-email.ts";
+import { quoteConfirmation, quoteEmail } from "./quote-email.ts";
 import { EMAIL } from "./application-rules.ts";
 import { adminClient, passedSpamCheck, sendAlert } from "./server.ts";
 
@@ -34,16 +34,23 @@ function clip(value: string, max: number) {
 }
 
 export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> {
-  if (input.companyWebsite.trim()) return { saved: false };
+  if (input.companyWebsite.trim()) {
+    console.error("Quote not saved: hidden spam field was filled.");
+    return { saved: false };
+  }
 
   const name = clip(input.name, 100);
   const email = clip(input.email, 254);
   const details = clip(input.details, 2000);
   const service = input.service;
   if (!name || !email || !details || !services.includes(service as (typeof services)[number])) {
+    console.error("Quote not saved: a required field is missing or invalid.");
     return { saved: false };
   }
-  if (!EMAIL.test(email)) return { saved: false };
+  if (!EMAIL.test(email)) {
+    console.error("Quote not saved: email address failed the server's check.");
+    return { saved: false };
+  }
   if (!(await passedSpamCheck(input.turnstileToken))) return { saved: false };
 
   try {
@@ -70,7 +77,14 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
       console.error("Quote not saved:", error.message);
       return { saved: false };
     }
-    after(() => sendAlert({ from: "Strategic Freight Group <quotes@shipsfg.com>", replyTo: quote.email, ...quoteEmail(quote) }));
+    const from = "Strategic Freight Group <quotes@shipsfg.com>";
+    after(() =>
+      Promise.all([
+        sendAlert({ from, replyTo: quote.email, ...quoteEmail(quote) }),
+        // The public inbox, not OWNER_EMAIL, which may be private: anyone can get this email.
+        sendAlert({ from, to: quote.email, replyTo: "info@shipsfg.com", ...quoteConfirmation(quote) }),
+      ]),
+    );
     return { saved: true };
   } catch (error) {
     console.error("Quote not saved:", error);

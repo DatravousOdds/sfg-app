@@ -85,6 +85,9 @@ footer{background:var(--dark);color:var(--white)}
 .careers-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
 .careers .eyebrow{color:var(--amber)}
 .careers-copy>p:not(.eyebrow){color:#d1dce1;margin-top:18px;max-width:46ch}
+.careers h1{font-size:clamp(2.65rem,5vw,4.55rem);margin:0}
+.careers-band{position:relative;display:grid;grid-template-columns:1fr auto;gap:28px 56px;align-items:end}
+@media(max-width:690px){.careers-band{grid-template-columns:1fr;justify-items:start}}
 @media(max-width:900px){.header{flex-wrap:wrap;padding-block:12px;gap:12px}nav{flex-wrap:wrap}.careers-grid{gap:34px}}
 @media(max-width:690px){.careers-grid{grid-template-columns:1fr;gap:26px}}
 .careers-backdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#1b3847;stroke-width:1.6}
@@ -175,7 +178,7 @@ footer{background:var(--dark);color:var(--white)}
 .has-chat .footer{padding-bottom:96px}
 .chat-dock{position:fixed;right:28px;bottom:24px;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .chat-launcher{font:inherit;font-size:.94rem;font-weight:750;min-height:48px;padding:12px 18px;gap:10px;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(16,38,50,.28)}
-.chat-launcher:focus-visible{outline:3px solid #875216;outline-offset:3px}
+.chat-launcher:focus-visible{outline:3px solid #ba6f19;outline-offset:3px}
 .chat-launcher svg{flex:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* The chat assistant (components/chat-assistant.tsx) */
@@ -234,3 +237,35 @@ footer{background:var(--dark);color:var(--white)}
 .privacy p+p,.privacy ul+p{margin-top:12px}
 .privacy a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:690px){.privacy{padding-block:44px 56px}}
+/* Waterfall (waterfall.tsx): each section's .wf pieces rise in one after another as it scrolls into view. Screen only and never with reduced motion, so print and motion-sensitive visitors see everything at once. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .wf-on .wf{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * .12s)}
+  .wf-on [data-shown] .wf{opacity:1;transform:none}
+  /* The hero plays on load with CSS alone, so the headline never waits for the page's code. */
+  .hero-copy>*,.hero-visual{animation:wf-in .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * .12s)}
+}
+.hero-copy>:nth-child(2){--i:1}
+.hero-copy>:nth-child(3),.hero-visual{--i:2}
+.hero-copy>:nth-child(4){--i:3}
+@keyframes wf-in{from{opacity:0;transform:translateY(18px)}}
+/* Join Our Team: office applicants fill out the form, drivers go to the onboarding packet. */
+.quote-form .team-pick{margin-top:20px}
+.team-pick legend{padding:0;font-size:.95rem;font-weight:650}
+.team-pick+.form-note{margin-top:20px}
+.team-options{margin-top:10px;border:1px solid #a9aca4;background:#fff}
+.team-option{position:relative;display:flex;gap:14px;align-items:flex-start;padding:16px;cursor:pointer}
+.team-option+.team-option{border-top:1px solid var(--line)}
+.team-option:hover{background:#faf5ec}
+.team-option:has(input:checked){background:#fdf3e4;box-shadow:inset 0 0 0 2px #875216}
+.team-option:has(input:focus-visible){z-index:1;outline:3px solid #875216;outline-offset:2px}
+.team-option input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:#875216;cursor:pointer}
+.team-option strong{display:block}
+.team-option span span{display:block;margin-top:2px;color:var(--muted);font-size:.85rem}
+.team-next{margin-top:24px}
+.team-next>.form-intro{margin-top:0}
+.driver-title{font-size:1.05rem;font-weight:700}
+.driver-title+.form-note{margin-top:6px;font-size:.9rem;max-width:46ch}
+@media screen and (prefers-reduced-motion:no-preference){
+  .team-option{transition:background-color .15s}
+  .team-next{animation:wf-in .32s cubic-bezier(.2,.7,.2,1)}
+}

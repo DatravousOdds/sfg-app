@@ -46,6 +46,12 @@ export async function POST(request: Request): Promise<Response> {
     return reply(503);
   }
 
+  // A real delivery is a few KB. Reading a huge body would use up the server's memory before the signature check.
+  if (Number(request.headers.get("content-length")) > 1_000_000) {
+    console.error("Chat backup rejected: body over 1 MB.");
+    return reply(413);
+  }
+
   // tawk.to signs the bytes it sent. request.text() would decode and re-encode them.
   const verdict = readDelivery(Buffer.from(await request.arrayBuffer()), request.headers, secret);
   if (verdict.kind === "forged") {
@@ -99,6 +105,8 @@ function readDelivery(raw: Buffer, headers: Headers, secret: string): Verdict {
     return { kind: "store", row: { event_id, kind: "chat", tawk_id, ...fromTranscript(body), payload: body } };
   }
   if (body.event === "ticket:create") {
+    // Staff can open tickets in tawk.to too. Only visitors' after-hours messages are backed up.
+    if (child(body, "requester").type === "agent") return { kind: "ignored" };
     const tawk_id = text(child(body, "ticket").id);
     return { kind: "store", row: { event_id, kind: "ticket", tawk_id, ...fromTicket(body), payload: body } };
   }
@@ -165,6 +173,6 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function reply(status: 200 | 401 | 500 | 503): Response {
+function reply(status: 200 | 401 | 413 | 500 | 503): Response {
   return new Response(null, { status });
 }
