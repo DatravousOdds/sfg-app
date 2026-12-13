@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   },
   description:
     "Texas-based freight brokerage serving all 50 states: dedicated box trucks, dry vans, flatbeds, power-only moves, and trailer rentals and leasing.",
-  icons: { icon: "/logo.png" },
   openGraph: { type: "website", siteName: "Strategic Freight Group LLC", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };
