@@ -4,17 +4,8 @@ import { useState } from "react";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
+import { quoteServices } from "@/lib/quote-services";
 import { saveQuote } from "@/lib/quotes";
-
-const services = [
-  "Dedicated box trucks",
-  "Dry vans",
-  "Flatbeds",
-  "Trailer rentals",
-  "Trailer leasing",
-  "Power-only moves",
-  "Other / help choosing",
-];
 
 const inbox = "info@shipsfg.com";
 
@@ -80,8 +71,8 @@ export function QuoteForm() {
   }
 
   return (
-    <form className="quote-form wf" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
-      <h3 id="quote-form-title">Let’s plan your next move.</h3>
+    <form id="quote-form" className="quote-form wf" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
+      <h3 id="quote-form-title" tabIndex={-1}>Let’s plan your next move.</h3>
       <p className="form-intro">Complete the details below and our team will follow up. Fields marked * are required.</p>
       <div className="hp" aria-hidden="true">
         {/* Not "company…": Chrome autofill fills that with the Company field and the quote reads as spam. */}
@@ -109,7 +100,7 @@ export function QuoteForm() {
           <label htmlFor="quote-service">Service needed *</label>
           <select id="quote-service" name="service" required defaultValue="">
             <option value="">Select a service</option>
-            {services.map((service) => (
+            {quoteServices.map((service) => (
               <option key={service}>{service}</option>
             ))}
           </select>

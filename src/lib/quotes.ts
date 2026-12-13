@@ -4,16 +4,7 @@ import { after } from "next/server";
 import { quoteConfirmation, quoteEmail } from "./quote-email.ts";
 import { EMAIL } from "./application-rules.ts";
 import { adminClient, passedSpamCheck, sendAlert } from "./server.ts";
-
-const services = [
-  "Dedicated box trucks",
-  "Dry vans",
-  "Flatbeds",
-  "Trailer rentals",
-  "Trailer leasing",
-  "Power-only moves",
-  "Other / help choosing",
-] as const;
+import { quoteServices } from "./quote-services.ts";
 
 export type QuoteInput = {
   name: string;
@@ -43,7 +34,7 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
   const email = clip(input.email, 254);
   const details = clip(input.details, 2000);
   const service = input.service;
-  if (!name || !email || !details || !services.includes(service as (typeof services)[number])) {
+  if (!name || !email || !details || !quoteServices.some((option) => option === service)) {
     console.error("Quote not saved: a required field is missing or invalid.");
     return { saved: false };
   }
