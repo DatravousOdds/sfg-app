@@ -96,6 +96,7 @@ export default function HomePage() {
           <div className="service-cards wf">
             {services.map(({ title, service, icon: Icon, copy }) => (
               <article className="service-card" key={service}>
+                <span className="service-door" aria-hidden="true" />
                 <span className="service-icon"><Icon size={24} aria-hidden="true" /></span>
                 <h3>{title}</h3>
                 <p>{copy}</p>
@@ -105,6 +106,7 @@ export default function HomePage() {
               </article>
             ))}
             <article className="service-card">
+              <span className="service-door" aria-hidden="true" />
               <span className="service-icon"><Container size={24} aria-hidden="true" /></span>
               <h3>Trailers</h3>
               <p>Short-term rentals and longer-term leasing to suit your project and schedule.</p>

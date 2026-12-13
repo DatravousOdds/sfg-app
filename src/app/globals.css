@@ -141,6 +141,34 @@ h3{font-size:1.22rem;line-height:1.25}
   text-underline-offset: 3px;
 }
 #quote-form { scroll-margin-top: 16px; }
+/* Left side spans the cards' full height: heading level with their top, paragraph with their bottom. */
+.services .section-intro { align-self: stretch; display: flex; flex-direction: column; }
+.services .section-intro > p:last-child { margin-top: auto; padding-top: 18px; }
+/* Roll-up doors: once the waterfall shows the section, each card's dock door rolls up, then its icon drives in. Screen only, never with reduced motion; otherwise the door is never drawn. */
+.service-door { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .service-card { overflow: hidden; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s, background-color .35s; }
+  .service-card:hover, .service-card:focus-within { transform: translateY(-4px); box-shadow: 0 18px 36px #1026321c; }
+  .service-card:nth-child(2) { --door: 1; }
+  .service-card:nth-child(3) { --door: 2; }
+  .service-card:nth-child(4) { --door: 3; }
+  .service-icon { transition: background-color .35s; }
+  .service-icon svg, .service-card .arrow { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+  .service-card:hover .service-icon { background: var(--amber); }
+  .service-card:hover .service-icon svg { transform: translateX(4px); }
+  .service-card:hover .arrow { transform: translate(3px, -3px); }
+  .service-card-link { transition: border-color .35s; }
+  .service-card:hover .service-card-link { border-color: #ba6f19; }
+  .service-door { display: block; position: absolute; inset: 0; z-index: 2; background: repeating-linear-gradient(#1d3747 0 13px, var(--ink) 13px 15px); transform: translateY(-101%); pointer-events: none; }
+  .service-door::after { content: ""; position: absolute; left: 50%; bottom: 16px; width: 44px; height: 5px; margin-left: -22px; background: var(--amber); }
+  /* --door, not --i: the cards inherit the waterfall's --i from .service-cards. */
+  .wf-on [data-shown] .service-door { animation: door-roll .8s cubic-bezier(.7,0,.3,1) backwards; animation-delay: calc(var(--door, 0) * .12s + .25s); }
+  .wf-on [data-shown] .service-icon { animation: icon-pop .5s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: calc(var(--door, 0) * .12s + .8s); }
+  .wf-on [data-shown] .service-icon svg { animation: icon-drive .7s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--door, 0) * .12s + .9s); }
+}
+@keyframes door-roll { from { transform: none; } to { transform: translateY(-101%); } }
+@keyframes icon-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes icon-drive { from { transform: translateX(-22px); opacity: 0; } }
 @media (max-width: 480px) {
   .service-cards { grid-template-columns: 1fr; }
 }
