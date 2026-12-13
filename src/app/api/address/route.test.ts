@@ -24,9 +24,13 @@ test("asks Geoapify for US places, a bare ZIP as a ZIP, and never sends the key 
   assert.equal(response.status, 200);
   assert.equal(asked[0].searchParams.get("type"), "postcode");
   assert.equal(asked[0].searchParams.get("filter"), "countrycode:us");
+  // Leans toward Dallas, not wherever the server runs.
+  assert.equal(asked[0].searchParams.get("bias"), "proximity:-96.797,32.7767");
   assert.equal(asked[0].searchParams.get("apiKey"), "geo_test_key");
   const body = await response.text();
   assert.ok(!body.includes("geo_test_key"));
+  // A shared (public) cache on Netlify ignores the search text and serves one answer to everyone.
+  assert.equal(response.headers.get("cache-control"), "private, max-age=86400");
   assert.deepEqual(JSON.parse(body).suggestions, [{ main: "Dallas, TX 75201", sub: "ZIP code", value: "Dallas, TX 75201" }]);
 });
 
