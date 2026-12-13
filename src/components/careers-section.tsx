@@ -171,7 +171,7 @@ export function CareersSection({ children }: { children: React.ReactNode }) {
                 alt="Box trucks being loaded with freight at a warehouse dock"
                 width={576}
                 height={1024}
-                sizes="(max-width: 1248px) 50vw, 500px"
+                sizes="(max-width: 900px) 500px, (max-width: 1248px) 50vw, 500px"
               />
             </div>
           </div>
