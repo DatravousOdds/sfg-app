@@ -60,7 +60,8 @@ export function AddressInput({ cities = false, ...props }: Props) {
     if (event.key === "Escape" && shown) {
       event.preventDefault();
       setOpen(false);
-    } else if (event.key === "ArrowDown" && !shown) {
+    } else if (event.key === "ArrowDown" && !shown && event.currentTarget.value === text) {
+      // Only for the search the matches belong to, not a picked match or a field the form has cleared.
       setOpen(true);
     } else if (shown && !none && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
