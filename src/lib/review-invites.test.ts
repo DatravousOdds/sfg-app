@@ -5,16 +5,33 @@ type Row = { id: string; name: string; email: string; service: string; rating: n
 
 let queue: Row[] = [];
 let failFor = "";
+let failMark = false;
 const marked: string[] = [];
+const idempotencyKeys: (string | null)[] = [];
 const emails: { to: string; subject: string; html: string; text: string }[] = [];
 
 mock.module("@supabase/supabase-js", {
   namedExports: {
     createClient: () => ({
       from: () => ({
-        select: () => ({ is: () => ({ order: async () => ({ data: queue, error: null }) }) }),
+        select: () => ({
+          is: () => ({
+            order: () => ({
+              limit: (size: number) => Object.assign(
+                Promise.resolve({ data: queue.slice(0, size), error: null }),
+                {
+                  gt: async (_column: string, id: string) => ({
+                    data: queue.filter((row) => row.id > id).slice(0, size),
+                    error: null,
+                  }),
+                },
+              ),
+            }),
+          }),
+        }),
         update: () => ({
           eq: async (_column: string, id: string) => {
+            if (failMark) return { error: { message: "update failed" } };
             marked.push(id);
             return { error: null };
           },
@@ -35,8 +52,10 @@ beforeEach(() => {
     { id: "b", name: "Lee", email: "lee@example.com", service: "Flatbeds", rating: 4, review: "Good", created_at: "2026-11-20T15:00:00Z" },
   ];
   failFor = "";
+  failMark = false;
   marked.length = 0;
   emails.length = 0;
+  idempotencyKeys.length = 0;
   process.env.SUPABASE_URL = "https://db.test";
   process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
   process.env.SHIPSFG_RESEND_API_KEY = "re_test";
@@ -45,6 +64,7 @@ beforeEach(() => {
   mock.method(globalThis, "fetch", async (_url: string, init?: RequestInit) => {
     const email = JSON.parse(String(init?.body));
     emails.push(email);
+    idempotencyKeys.push(new Headers(init?.headers).get("Idempotency-Key"));
     return new Response("{}", { status: email.to === failFor ? 500 : 200 });
   });
 });
@@ -71,6 +91,24 @@ test("a failed email stays unmarked so a rerun retries it", async () => {
   failFor = "dana@example.com";
   assert.deepEqual(await run(true), { listed: 2, sent: 1 });
   assert.deepEqual(marked, ["b"]);
+});
+
+test("uses the same provider key for each row across retries", async () => {
+  await run(true);
+  await run(true);
+  assert.deepEqual(idempotencyKeys, ["review-invite/a", "review-invite/b", "review-invite/a", "review-invite/b"]);
+});
+
+test("reports an accepted invitation that could not be marked sent", async () => {
+  failMark = true;
+  await assert.rejects(run(true), /Invite a was accepted but could not be marked sent/);
+  assert.equal(emails.length, 1);
+  assert.deepEqual(marked, []);
+});
+
+test("lists reviews beyond the first database page", async () => {
+  queue = Array.from({ length: 101 }, (_, i) => ({ ...queue[0], id: String(i).padStart(3, "0") }));
+  assert.deepEqual(await run(false), { listed: 101, sent: 0 });
 });
 
 test("refuses to run without a Google link", async () => {

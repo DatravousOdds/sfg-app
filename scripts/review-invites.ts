@@ -10,3 +10,4 @@ console.log(
     ? `Sent ${sent} of ${listed}.${sent < listed ? " Rerun to retry the rest." : ""}`
     : `${listed} waiting. Delete any junk rows in Supabase (review_queue), then rerun with -- --send.`,
 );
+if (send && sent < listed) process.exitCode = 1;

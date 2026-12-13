@@ -37,6 +37,7 @@ export type Alert = {
   text: string;
   /** Optional HTML body. The caller must escape visitor input in it. */
   html?: string;
+  idempotencyKey?: string;
   attachment?: { filename: string; content: Uint8Array };
 };
 
@@ -46,7 +47,7 @@ export type Alert = {
  * so every failure (env unset, timeout, non-2xx) is logged and swallowed here. Resolves to
  * whether Resend accepted it.
  */
-export async function sendAlert({ from, to, subject, replyTo, text, html, attachment }: Alert): Promise<boolean> {
+export async function sendAlert({ from, to, subject, replyTo, text, html, attachment, idempotencyKey }: Alert): Promise<boolean> {
   const kind = subject.split(":")[0];
   const key = process.env.SHIPSFG_RESEND_API_KEY;
   const owner = process.env.OWNER_EMAIL;
@@ -57,7 +58,11 @@ export async function sendAlert({ from, to, subject, replyTo, text, html, attach
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }),
+      },
       body: JSON.stringify({
         from,
         to: to ?? owner,

@@ -20,13 +20,23 @@ export async function sendReviewInvites({ googleUrl, send, log = console.log, pa
   const supabase = adminClient();
   if (!supabase) throw new Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY.");
 
-  const { data, error } = await supabase
-    .from("review_queue")
-    .select("id, name, email, service, rating, review, created_at")
-    .is("invited_at", null)
-    .order("created_at");
-  if (error) throw new Error(`Couldn't read the review queue: ${error.message}`);
-  const rows = data as (QueuedReview & { id: string; email: string })[];
+  const rows: (QueuedReview & { id: string; email: string })[] = [];
+  const pageSize = 100;
+  let lastId: string | undefined;
+  for (;;) {
+    const query = supabase
+      .from("review_queue")
+      .select("id, name, email, service, rating, review, created_at")
+      .is("invited_at", null)
+      .order("id")
+      .limit(pageSize);
+    const { data, error } = await (lastId ? query.gt("id", lastId) : query);
+    if (error) throw new Error(`Couldn't read the review queue: ${error.message}`);
+    rows.push(...data);
+    if (data.length < pageSize) break;
+    lastId = data.at(-1)?.id;
+  }
+  rows.sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   let sent = 0;
   for (const [i, row] of rows.entries()) {
@@ -36,12 +46,15 @@ export async function sendReviewInvites({ googleUrl, send, log = console.log, pa
     const accepted = await sendAlert({
       from: "Strategic Freight Group <reviews@shipsfg.com>",
       to: row.email,
+      idempotencyKey: `review-invite/${row.id}`,
       ...reviewInvite(row, googleUrl),
     });
     if (!accepted) continue;
     sent++;
     const marked = await supabase.from("review_queue").update({ invited_at: new Date().toISOString() }).eq("id", row.id);
-    if (marked.error) log(`  Sent, but not marked sent (${marked.error.message}). Set its invited_at in Supabase so a rerun skips it.`);
+    if (marked.error) {
+      throw new Error(`Invite ${row.id} was accepted but could not be marked sent: ${marked.error.message}. Reconcile invited_at before retrying after 24 hours.`);
+    }
   }
   return { listed: rows.length, sent };
 }
