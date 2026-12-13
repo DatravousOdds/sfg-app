@@ -65,7 +65,7 @@ export async function saveQuote(input: QuoteInput): Promise<{ saved: boolean }> 
       service,
       pickup: clip(input.pickup, 160) || null,
       delivery: clip(input.delivery, 160) || null,
-      dates: clip(input.dates, 200) || null,
+      dates: clip(input.dates, 280) || null,
       details,
     };
     // A hung insert would leave the visitor on "Sending…" with no email-draft fallback.
