@@ -6,6 +6,7 @@ import { AddressInput } from "@/components/address-input";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL, FIELDS, LIMITS, RESUME_ACCEPT, applicationLines, checkResume, type ApplicationField } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
+import { formatPhoneInput } from "@/lib/phone";
 import { sendApplication } from "@/lib/send-application";
 
 const inbox = "info@shipsfg.com";
@@ -98,7 +99,7 @@ export function ApplicationForm() {
           </div>
           <div className="form-field">
             <label htmlFor="application-phone">Phone</label>
-            <input id="application-phone" name="phone" type="tel" autoComplete="tel" maxLength={LIMITS.phone} />
+            <input id="application-phone" name="phone" type="tel" autoComplete="tel" maxLength={LIMITS.phone} onChange={formatPhoneInput} />
           </div>
           <div className="form-field">
             <label htmlFor="application-location">Location</label>

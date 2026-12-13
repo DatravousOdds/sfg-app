@@ -6,6 +6,7 @@ import { QuoteDatePicker } from "@/components/quote-date-picker";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
+import { formatPhoneInput } from "@/lib/phone";
 import { quoteServices } from "@/lib/quote-services";
 import { saveQuote } from "@/lib/quotes";
 
@@ -125,7 +126,7 @@ export function QuoteForm() {
         </div>
         <div className="form-field">
           <label htmlFor="quote-phone">Phone</label>
-          <input id="quote-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} />
+          <input id="quote-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} onChange={formatPhoneInput} />
         </div>
         <div className="form-field form-wide">
           <label htmlFor="quote-service">Service needed *</label>
