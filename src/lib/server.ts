@@ -43,15 +43,16 @@ export type Alert = {
 /**
  * Sends an email through Resend's REST API: a new-submission alert to OWNER_EMAIL, or with `to`, a note to a visitor.
  * Never throws: a saved submission stays a success for the visitor even when the alert fails,
- * so every failure (env unset, timeout, non-2xx) is logged and swallowed here.
+ * so every failure (env unset, timeout, non-2xx) is logged and swallowed here. Resolves to
+ * whether Resend accepted it.
  */
-export async function sendAlert({ from, to, subject, replyTo, text, html, attachment }: Alert): Promise<void> {
+export async function sendAlert({ from, to, subject, replyTo, text, html, attachment }: Alert): Promise<boolean> {
   const kind = subject.split(":")[0];
   const key = process.env.SHIPSFG_RESEND_API_KEY;
   const owner = process.env.OWNER_EMAIL;
   if (!key || !(to ?? owner)) {
     console.error(`${kind} email not sent: set SHIPSFG_RESEND_API_KEY and OWNER_EMAIL.`);
-    return;
+    return false;
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -71,8 +72,10 @@ export async function sendAlert({ from, to, subject, replyTo, text, html, attach
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) console.error(`${kind} email not sent:`, res.status, await res.text());
+    return res.ok;
   } catch (error) {
     console.error(`${kind} email not sent:`, error);
+    return false;
   }
 }
 

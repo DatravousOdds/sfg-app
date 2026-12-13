@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
 import { QuoteForm } from "@/components/quote-form";
+import { ReviewForm } from "@/components/review-form";
 import { Waterfall } from "@/components/waterfall";
 import { SITE_URL } from "@/lib/site";
 
@@ -30,9 +31,6 @@ const services = [
   ["06", "Power-only moves", "Arrange a tractor and driver when you already have a trailer that needs to move."],
 ];
 
-const reviewHref =
-  "mailto:info@shipsfg.com?subject=Customer%20Review%20-%20Strategic%20Freight%20Group&body=Hello%20Strategic%20Freight%20Group%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20share%20feedback%20about%20my%20experience.%0D%0A%0D%0AName%3A%20%0D%0ACompany%20%28optional%29%3A%20%0D%0AService%20used%3A%20%0D%0ARating%20%281%20to%205%29%3A%20%0D%0A%0D%0AMy%20review%3A%20%0D%0A%0D%0AMay%20you%20publish%20my%20review%20on%20your%20website%3F%20%28Yes%20%2F%20No%29%3A%20%0D%0AName%20or%20company%20you%20may%20display%20with%20it%3A%20";
-
 function Arrow() {
   return (
     <svg className="arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -43,6 +41,7 @@ function Arrow() {
 
 export default function HomePage() {
   const tawkSrc = process.env.NEXT_PUBLIC_TAWK_EMBED_URL;
+  const googleReviewHref = process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL;
 
   return (
     <>
@@ -139,10 +138,16 @@ export default function HomePage() {
               <p className="wf">Have we helped with a shipment or trailer arrangement? We’d love to hear about your experience. Your feedback helps us keep improving the service we provide.</p>
             </div>
             <div className="review-invitation wf">
-              <h3>Tell us how we did.</h3>
-              <p>Share a rating, the service we helped with, and what stood out to you.</p>
-              <a className="button primary" href={reviewHref}>Leave a Review <span aria-hidden="true">→</span></a>
-              <p className="review-note">Opens your email app. Please let us know whether we may feature your review on our website.</p>
+              {googleReviewHref ? (
+                <>
+                  <h3>Tell us how we did.</h3>
+                  <p>Share a rating, the service we helped with, and what stood out to you.</p>
+                  <a className="button primary" href={googleReviewHref} target="_blank" rel="noopener noreferrer">Leave a Review <span aria-hidden="true">→</span></a>
+                  <p className="review-note">Opens our Google Business Profile in a new tab.</p>
+                </>
+              ) : (
+                <ReviewForm />
+              )}
             </div>
           </div>
         </section>

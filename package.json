@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "review-invites": "node --env-file=.env --import ./test-setup.mjs scripts/review-invites.ts",
     "test": "node --test --experimental-test-module-mocks --import ./test-setup.mjs 'src/**/*.test.ts'"
   },
   "dependencies": {

@@ -111,7 +111,29 @@ revoke all on chat_backups from anon, authenticated;
 -- Insert only: the webhook never reads backups back.
 grant insert on chat_backups to service_role;
 
--- So the Data API sees job_applications and chat_backups right away instead of failing until it refreshes.
+-- Reviews waiting for Google ----------------------------------------------------
+
+-- Saved by the website's review form while the Google Business Profile isn't verified.
+-- Once it is, `npm run review-invites` emails each person their review and the Google link
+-- (they post it themselves: Google doesn't let a business post for customers), then sets
+-- invited_at so a rerun skips them.
+create table if not exists review_queue (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null,
+  email text not null,
+  service text not null,
+  rating smallint not null check (rating between 1 and 5),
+  review text not null,
+  invited_at timestamptz
+);
+
+alter table review_queue enable row level security;
+revoke all on review_queue from anon, authenticated;
+-- The form inserts; the invite command reads unsent rows and marks them sent.
+grant insert, select, update on review_queue to service_role;
+
+-- So the Data API sees new tables right away instead of failing until it refreshes.
 notify pgrst, 'reload schema';
 
 commit;

@@ -2,7 +2,7 @@
 
 The public site for Strategic Freight Group LLC, a Texas freight brokerage serving all 50 states. It follows the developer handoff: services, how a load moves, a review invitation, a quote request, and careers.
 
-Contact on the page is info@shipsfg.com and (214) 452-3026. Confirm both with the business before launch. The page does not publish customer reviews. Visitors email their own feedback and say whether it may be featured.
+Contact on the page is info@shipsfg.com and (214) 452-3026. Confirm both with the business before launch. The page does not publish customer reviews. "Leave a Review" opens the business's Google review form in a new tab when `NEXT_PUBLIC_GOOGLE_REVIEW_URL` is set (Google Business Profile → Ask for reviews → copy the link, like `https://g.page/r/…/review`; rebuild after changing it). Until then, the Reviews section shows a form that saves each review to the `review_queue` table (rerun `supabase/schema.sql` once to create it). Once the profile is verified, set the link in `.env` and Netlify, redeploy, then run `npm run review-invites` to list who's waiting, delete any junk rows in Supabase, and run `npm run review-invites -- --send`. Each person gets one email with their review and the Google link, and posts it themselves: Google doesn't let a business post reviews for customers. Rerunning skips anyone already emailed.
 
 ## Run it
 
