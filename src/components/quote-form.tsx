@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AddressInput } from "@/components/address-input";
+import { QuoteDatePicker } from "@/components/quote-date-picker";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
@@ -19,10 +20,29 @@ const services = [
 
 const inbox = "info@shipsfg.com";
 
+function formatHour(hour: number) {
+  return `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+const timeWindows = Array.from({ length: 24 }, (_, hour) =>
+  `${formatHour(hour)}–${formatHour((hour + 1) % 24)}`,
+);
+
 export function QuoteForm() {
   const [draftHref, setDraftHref] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pickupDate, setPickupDate] = useState("");
+  const [deliveryDate, setDeliveryDate] = useState("");
+  const [deliveryDateCleared, setDeliveryDateCleared] = useState(false);
+
+  function changePickupDate(date: string) {
+    setPickupDate(date);
+    if (deliveryDate && deliveryDate < date) {
+      setDeliveryDate("");
+      setDeliveryDateCleared(true);
+    }
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,6 +50,13 @@ export function QuoteForm() {
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);
+    const pickupSchedule = [pickupDate, data.get("pickup-time")].filter(Boolean).join(" ");
+    const deliverySchedule = [deliveryDate, data.get("delivery-time")].filter(Boolean).join(" ");
+    const dates = [
+      pickupSchedule && `Pickup: ${pickupSchedule}`,
+      deliverySchedule && `Delivery: ${deliverySchedule}`,
+      String(data.get("dates") ?? "").trim(),
+    ].filter(Boolean).join(" | ");
     const quote = {
       name: String(data.get("name") ?? ""),
       company: String(data.get("company") ?? ""),
@@ -38,7 +65,7 @@ export function QuoteForm() {
       service: String(data.get("service") ?? ""),
       pickup: String(data.get("pickup") ?? ""),
       delivery: String(data.get("delivery") ?? ""),
-      dates: String(data.get("dates") ?? ""),
+      dates,
       details: String(data.get("details") ?? ""),
       companyWebsite: String(data.get("website") ?? ""),
     };
@@ -56,6 +83,9 @@ export function QuoteForm() {
     setSaved(stored);
     if (stored) {
       form.reset();
+      setPickupDate("");
+      setDeliveryDate("");
+      setDeliveryDateCleared(false);
       return;
     }
 
@@ -69,7 +99,7 @@ export function QuoteForm() {
       `Service: ${quote.service}`,
       `Pickup or rental location: ${quote.pickup}`,
       `Delivery location: ${quote.delivery}`,
-      `Preferred dates or rental term: ${quote.dates}`,
+      `Preferred schedule or rental term: ${quote.dates}`,
       "",
       "Details:",
       shortenForDraft(quote.details),
@@ -123,9 +153,35 @@ export function QuoteForm() {
           <label htmlFor="quote-delivery">Delivery location</label>
           <AddressInput id="quote-delivery" name="delivery" placeholder="Address, city, or ZIP, if applicable" maxLength={160} />
         </div>
+        <QuoteDatePicker id="quote-pickup-date" label="Pickup date" value={pickupDate} onChange={changePickupDate} />
+        <QuoteDatePicker
+          id="quote-delivery-date"
+          label="Delivery date"
+          value={deliveryDate}
+          min={pickupDate}
+          onChange={(date) => {
+            setDeliveryDate(date);
+            setDeliveryDateCleared(false);
+          }}
+        />
+        <span className="form-wide" role="status" hidden={!deliveryDateCleared}>
+          Choose a new delivery date on or after pickup.
+        </span>
+        {(["Pickup", "Delivery"]).map((stop) => {
+          const name = `${stop.toLowerCase()}-time`;
+          return (
+            <div className="form-field" key={name}>
+              <label htmlFor={`quote-${name}`}>{stop} time window (Optional)</label>
+              <select id={`quote-${name}`} name={name} defaultValue="">
+                <option value="">Select a local time window</option>
+                {timeWindows.map((window) => <option key={window}>{window}</option>)}
+              </select>
+            </div>
+          );
+        })}
         <div className="form-field form-wide">
-          <label htmlFor="quote-dates">Preferred dates or rental term</label>
-          <input id="quote-dates" name="dates" placeholder="Pickup date, delivery date, or rental duration" maxLength={200} />
+          <label htmlFor="quote-dates">Rental term or scheduling notes</label>
+          <input id="quote-dates" name="dates" placeholder="Duration, flexible dates, or timing details" maxLength={200} />
         </div>
         <div className="form-field form-wide">
           <label htmlFor="quote-details">Freight or equipment details *</label>
