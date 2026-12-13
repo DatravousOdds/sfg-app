@@ -20,7 +20,9 @@ export function MobileNavigation({ links, quoteHref }: {
     <div
       className="mobile-navigation"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
       }}
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {

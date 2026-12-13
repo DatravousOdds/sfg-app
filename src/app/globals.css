@@ -623,3 +623,10 @@ nav .status-dot{margin-right:3px;vertical-align:1px}
   .mobile-navigation-panel a:focus-visible{outline-offset:-3px}
   .mobile-navigation-quote{display:flex;min-height:48px;margin-top:18px;border-radius:2px}
 }
+
+@media(max-width:690px) and (scripting:none){
+  .home-header{border-bottom:0}
+  .home-header .header{flex-wrap:wrap;padding-block:12px;gap:12px}
+  .home-header .desktop-navigation{display:flex}
+  .mobile-navigation{display:none}
+}
