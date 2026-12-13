@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { Container, Globe, Phone, Truck } from "lucide-react";
 import { DRIVER_ONBOARDING_URL, DRIVER_STEPS } from "@/lib/drivers";
 import type { QuoteService } from "@/lib/quote-services";
@@ -32,6 +33,15 @@ const services = [
   { title: "Flatbeds", service: "Flatbeds", icon: Truck, copy: "Open-deck capacity for equipment, building materials, and freight that needs flexible loading." },
 ] satisfies { title: string; service: QuoteService; icon: typeof Truck; copy: string }[];
 
+const mobileNavigationLinks = [
+  { label: "Services", href: "#services" },
+  { label: "How it works", href: "#process" },
+  { label: "Reviews", href: "#reviews" },
+  { label: "Drivers", href: "/drivers" },
+  { label: "Careers", href: "/careers" },
+  { label: "Contact Us", href: "#contact" },
+];
+
 function Arrow() {
   return (
     <svg className="arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -48,7 +58,7 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
       <a className="skip" href="#main">Skip to content</a>
-      <header>
+      <header className="home-header">
         <div className="shell header">
           <a className="brand" href="#main">
             <Image src="/logo.png" alt="" width={62} height={50} priority />
@@ -57,7 +67,7 @@ export default function HomePage() {
               <small>Texas Freight Brokerage</small>
             </span>
           </a>
-          <nav aria-label="Main navigation">
+          <nav className="desktop-navigation" aria-label="Main navigation">
             <a href="#services">Services</a>
             <a href="#process">How it works</a>
             <a href="#reviews">Reviews</a>
@@ -65,6 +75,7 @@ export default function HomePage() {
             <a href="/careers">Careers</a>
             <a className="nav-contact" href="#contact">Contact Us <Arrow /></a>
           </nav>
+          <MobileNavigation links={mobileNavigationLinks} quoteHref="#contact" />
         </div>
       </header>
       {/* Hides the .wf pieces before first paint, so they can cascade in. If Waterfall hasn't started within 4s, show everything. */}
