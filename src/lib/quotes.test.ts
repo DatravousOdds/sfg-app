@@ -109,6 +109,15 @@ test("rejects without saving when Cloudflare fails the spam check", async () => 
   assert.equal(inserted.length, 0);
 });
 
+test("preserves both dates, time windows, and the full scheduling note", async () => {
+  const dates = `Pickup: 2026-12-15 11 AM–12 PM | Delivery: 2026-12-18 11 PM–12 AM | ${"a".repeat(200)}`;
+
+  assert.deepEqual(await saveQuote({ ...valid, dates }), { saved: true });
+  const row = inserted[0];
+  assert.ok(row && typeof row === "object" && "dates" in row);
+  assert.equal(row.dates, dates);
+});
+
 test("rejects without saving when the spam check token was made on another site", async () => {
   tokenHostname = "localhost";
   assert.deepEqual(await saveQuote(valid), { saved: false });
