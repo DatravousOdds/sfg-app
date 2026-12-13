@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
-import { Container, Truck } from "lucide-react";
+import { Container, Globe, Phone, Truck } from "lucide-react";
+import { DRIVER_ONBOARDING_URL, DRIVER_STEPS } from "@/lib/drivers";
 import type { QuoteService } from "@/lib/quote-services";
 import { ServiceQuoteLink } from "@/components/service-quote-link";
 import { QuoteForm } from "@/components/quote-form";
@@ -60,6 +61,7 @@ export default function HomePage() {
             <a href="#services">Services</a>
             <a href="#process">How it works</a>
             <a href="#reviews">Reviews</a>
+            <a href="/drivers"><span className="status-dot" aria-hidden="true" /> Drivers</a>
             <a href="/careers">Careers</a>
             <a className="nav-contact" href="#contact">Contact Us <Arrow /></a>
           </nav>
@@ -182,6 +184,78 @@ export default function HomePage() {
           <QuoteForm />
         </section>
 
+        <section className="careers drivers" id="drivers" aria-labelledby="drivers-title">
+          <svg className="careers-backdrop" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="M-20 120C300 90 520 200 800 160S1250 60 1460 110" />
+            <path d="M-20 520C400 550 900 470 1460 520" />
+            <path d="M760 -20C720 160 820 330 760 660" />
+          </svg>
+          <div className="shell section drivers-grid">
+            <div className="careers-copy">
+              <p className="eyebrow wf">05 / Drivers &amp; carriers</p>
+              <h2 className="wf" id="drivers-title">Got a truck?<br /> <em>Haul with us.</em></h2>
+              <p className="wf">Run your own truck under your own authority? Sign up with our team once, online, and we’ll reach out when we have freight that fits your equipment and lanes.</p>
+              <ul className="driver-perks wf">
+                <li>
+                  <span aria-hidden="true"><Globe size={18} /></span>
+                  <span><strong>Freight in all 50 states</strong>Loads booked from our Texas base, going anywhere in the country.</span>
+                </li>
+                <li>
+                  <span aria-hidden="true"><Truck size={18} /></span>
+                  <span><strong>Dry van, flatbed, box truck and power-only</strong>Tell us what you run and we’ll match loads to it.</span>
+                </li>
+                <li>
+                  <span aria-hidden="true"><Phone size={18} /></span>
+                  <span><strong>A person who picks up</strong>Call (214) 452-3026, Mon–Fri, 8 AM–5 PM Central.</span>
+                </li>
+              </ul>
+              <div className="actions wf">
+                <a className="button primary" href="/drivers">See how to sign up <span aria-hidden="true">→</span></a>
+                <a className="button secondary" href={DRIVER_ONBOARDING_URL} target="_blank" rel="noopener">
+                  Start Driver Onboarding <Arrow /><span className="vh"> (opens in a new tab)</span>
+                </a>
+              </div>
+            </div>
+            <div className="driver-path wf">
+              <div className="driver-path-head">
+                <p className="eyebrow">Your path to a first load</p>
+                <span>4 steps, all online</span>
+              </div>
+              <svg viewBox="0 0 500 250" aria-hidden="true">
+                <path d="M0 200C60 205 110 150 170 160S240 220 300 190 380 90 440 80 480 70 500 60" fill="none" stroke="#1f3d4c" strokeWidth="5" strokeLinecap="round" />
+                <path d="M30 210C110 210 120 150 180 150S280 210 330 160 410 70 470 60" fill="none" stroke="#24434f" strokeWidth="14" strokeLinecap="round" />
+                <path d="M30 210C110 210 120 150 180 150S280 210 330 160 410 70 470 60" fill="none" stroke="#5b7480" strokeWidth="1.2" strokeDasharray="6 8" />
+                <path d="M30 210C110 210 120 150 180 150S280 210 330 160" fill="none" stroke="#f2b365" strokeWidth="3.5" strokeLinecap="round" />
+                <circle cx="30" cy="210" r="8" fill="#f2b365" stroke="#102632" strokeWidth="2.5" />
+                <circle cx="180" cy="150" r="8" fill="#f2b365" stroke="#102632" strokeWidth="2.5" />
+                <circle cx="330" cy="160" r="8" fill="#36566a" stroke="#102632" strokeWidth="2.5" />
+                <g transform="translate(470 60)">
+                  <path d="M0 0C-3 -7 -11 -12 -11 -21A11 11 0 1 1 11 -21C11 -12 3 -7 0 0Z" fill="#36566a" stroke="#102632" strokeWidth="2" />
+                  <circle cy="-21" r="4" fill="#102632" />
+                </g>
+                <g transform="translate(250 176) rotate(14)">
+                  <rect x="-19" y="-14" width="25" height="13" rx="1.5" fill="#fffcf5" />
+                  <rect x="-16.5" y="-8" width="20" height="1.6" fill="#f2b365" />
+                  <path d="M7 -10h6.5l4.5 4.5V-1H7z" fill="#f2b365" />
+                  {[-13, -6, 13].map((cx) => (
+                    <circle key={cx} cx={cx} cy="1" r="2.7" fill="#0b1c25" stroke="#d1dce1" />
+                  ))}
+                </g>
+              </svg>
+              <ol>
+                {DRIVER_STEPS.map((step, i) => (
+                  <li key={step.title}>
+                    <span>{`0${i + 1}`}</span>
+                    <strong>{step.title}</strong>
+                  </li>
+                ))}
+              </ol>
+              {/* Stretched over the whole card, like the service cards' links. */}
+              <a className="driver-path-link" href="/drivers">See what you’ll need <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </section>
+
         <section className="careers" id="careers" aria-labelledby="careers-title">
           <svg className="careers-backdrop" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <path d="M-20 90C300 60 520 170 800 130S1250 40 1460 80" />
@@ -190,7 +264,7 @@ export default function HomePage() {
           </svg>
           <div className="shell section careers-band">
             <div className="careers-copy">
-              <p className="eyebrow wf">05 / Careers</p>
+              <p className="eyebrow wf">06 / Careers</p>
               <h2 className="wf" id="careers-title">Join Our Team</h2>
               <p className="wf">Help us move freight and build lasting relationships. We’d love to hear from motivated people who bring clear communication, dependable service, and a passion for logistics.</p>
             </div>
