@@ -14,7 +14,9 @@ export async function GET(request: Request) {
     return Response.json({ suggestions: [] }, { status: 503 });
   }
 
-  const query = new URLSearchParams({ text, filter: "countrycode:us", limit: "8", format: "json", apiKey });
+  // Without a bias Geoapify leans toward the caller, which on Netlify is an Ohio data center: "saddlehorn d" led with Columbus, OH.
+  // shortcut: every visitor leans toward Dallas, our base; lean toward the visitor instead if out-of-state shippers need it.
+  const query = new URLSearchParams({ text, filter: "countrycode:us", bias: "proximity:-96.797,32.7767", limit: "8", format: "json", apiKey });
   // A bare ZIP otherwise matches neighborhoods inside it instead of the ZIP itself.
   const type = params.get("type") === "city" ? "city" : /^\d{5}$/.test(text) ? "postcode" : null;
   if (type) query.set("type", type);

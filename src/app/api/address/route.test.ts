@@ -24,6 +24,8 @@ test("asks Geoapify for US places, a bare ZIP as a ZIP, and never sends the key 
   assert.equal(response.status, 200);
   assert.equal(asked[0].searchParams.get("type"), "postcode");
   assert.equal(asked[0].searchParams.get("filter"), "countrycode:us");
+  // Leans toward Dallas, not wherever the server runs.
+  assert.equal(asked[0].searchParams.get("bias"), "proximity:-96.797,32.7767");
   assert.equal(asked[0].searchParams.get("apiKey"), "geo_test_key");
   const body = await response.text();
   assert.ok(!body.includes("geo_test_key"));
