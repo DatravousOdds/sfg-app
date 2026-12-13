@@ -23,10 +23,10 @@ export async function GET(request: Request) {
     const response = await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?${query}`, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
     const { results } = await response.json();
-    // Same text, same answer: let browsers and the CDN reuse it instead of spending another lookup.
+    // Browser only: Netlify's shared cache ignores ?text=, so it handed the first answer to every search.
     return Response.json(
       { suggestions: toSuggestions(Array.isArray(results) ? results : []) },
-      { headers: { "Cache-Control": "public, max-age=86400" } },
+      { headers: { "Cache-Control": "private, max-age=86400" } },
     );
   } catch (error) {
     console.error("Address suggestions failed:", error);
