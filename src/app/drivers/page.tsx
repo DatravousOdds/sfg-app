@@ -132,7 +132,7 @@ export default function DriversPage() {
             {documents.map(([name, note]) => (
               <li key={name}>
                 <Check size={20} strokeWidth={2.2} aria-hidden="true" />
-                <span><strong>{name}</strong>{note}</span>
+                <span><strong>{name}</strong> {note}</span>
               </li>
             ))}
           </ul>

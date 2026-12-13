@@ -198,15 +198,15 @@ export default function HomePage() {
               <ul className="driver-perks wf">
                 <li>
                   <span aria-hidden="true"><Globe size={18} /></span>
-                  <span><strong>Freight in all 50 states</strong>Loads booked from our Texas base, going anywhere in the country.</span>
+                  <span><strong>Freight in all 50 states</strong> Loads booked from our Texas base, going anywhere in the country.</span>
                 </li>
                 <li>
                   <span aria-hidden="true"><Truck size={18} /></span>
-                  <span><strong>Dry van, flatbed, box truck and power-only</strong>Tell us what you run and we’ll match loads to it.</span>
+                  <span><strong>Dry van, flatbed, box truck and power-only</strong> Tell us what you run and we’ll match loads to it.</span>
                 </li>
                 <li>
                   <span aria-hidden="true"><Phone size={18} /></span>
-                  <span><strong>A person who picks up</strong>Call (214) 452-3026, Mon–Fri, 8 AM–5 PM Central.</span>
+                  <span><strong>A person who picks up</strong> Call (214) 452-3026, Mon–Fri, 8 AM–5 PM Central.</span>
                 </li>
               </ul>
               <div className="actions wf">
