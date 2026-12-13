@@ -1,0 +1,35 @@
+// Looks up address suggestions for the quote and job forms, so the Geoapify key stays on the server.
+// Relative, not "@/lib/address": the test runner resolves only relative imports.
+import { toSuggestions } from "../../../lib/address";
+
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const text = (params.get("text") ?? "").trim();
+  // Fewer than 3 letters matches too much to help; the forms' location fields take at most 160.
+  if (text.length < 3 || text.length > 160) return Response.json({ suggestions: [] });
+
+  const apiKey = process.env.GEOAPIFY_API_KEY;
+  if (!apiKey) {
+    console.error("Address suggestions are off: GEOAPIFY_API_KEY is not set.");
+    return Response.json({ suggestions: [] }, { status: 503 });
+  }
+
+  const query = new URLSearchParams({ text, filter: "countrycode:us", limit: "8", format: "json", apiKey });
+  // A bare ZIP otherwise matches neighborhoods inside it instead of the ZIP itself.
+  const type = params.get("type") === "city" ? "city" : /^\d{5}$/.test(text) ? "postcode" : null;
+  if (type) query.set("type", type);
+
+  try {
+    const response = await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?${query}`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
+    const { results } = await response.json();
+    // Same text, same answer: let browsers and the CDN reuse it instead of spending another lookup.
+    return Response.json(
+      { suggestions: toSuggestions(Array.isArray(results) ? results : []) },
+      { headers: { "Cache-Control": "public, max-age=86400" } },
+    );
+  } catch (error) {
+    console.error("Address suggestions failed:", error);
+    return Response.json({ suggestions: [] }, { status: 502 });
+  }
+}
