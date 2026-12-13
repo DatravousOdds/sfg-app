@@ -75,7 +75,7 @@ export function ApplicationForm() {
       <a className="driver-pointer" href="/drivers">
         <span className="service-icon" aria-hidden="true"><Truck size={20} /></span>
         <span>
-          <strong>Driver or owner-operator?</strong>
+          <strong>Driver or owner-operator?</strong>{" "}
           You don’t need this form. See how drivers sign up.
         </span>
         <span aria-hidden="true">→</span>
