@@ -23,8 +23,8 @@ export function toSuggestions(results: GeoapifyResult[], max = 5): Suggestion[] 
     const town = `${r.city}, ${r.state_code}`;
     const withZip = r.postcode ? `${town} ${r.postcode}` : town;
     const street = r.street ? [r.housenumber, r.street].filter(Boolean).join(" ") : "";
-    // A place's own name (a port, a warehouse), not one that only repeats the city.
-    const name = r.result_type === "amenity" && r.name && r.name !== r.city && r.name !== town ? r.name : "";
+    // A place's own name (a port, a warehouse, a neighborhood), not one that only repeats its street or city.
+    const name = r.name && ![r.city, town, r.street].includes(r.name) ? r.name : "";
     let row: Suggestion;
     if (name) {
       const address = street ? `${street}, ${withZip}` : town;
@@ -34,7 +34,7 @@ export function toSuggestions(results: GeoapifyResult[], max = 5): Suggestion[] 
     } else if (street) {
       // A street runs through several ZIP codes, so it gets none and is listed once.
       row = { main: street, sub: town, value: `${street}, ${town}` };
-    } else if (r.postcode && r.result_type !== "city") {
+    } else if (r.postcode && r.result_type === "postcode") {
       row = { main: withZip, sub: "ZIP code", value: withZip };
     } else {
       row = { main: town, sub: "City", value: town };
