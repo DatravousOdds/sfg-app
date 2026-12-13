@@ -166,8 +166,8 @@ footer{background:var(--dark);color:var(--white)}
 .careers h1{font-size:clamp(2.65rem,5vw,4.55rem);margin:0}
 .careers-band{position:relative;display:grid;grid-template-columns:1fr auto;gap:28px 56px;align-items:end}
 @media(max-width:690px){.careers-band{grid-template-columns:1fr;justify-items:start}}
-@media(max-width:900px){.header{flex-wrap:wrap;padding-block:12px;gap:12px}nav{flex-wrap:wrap}.careers-grid{gap:34px}}
-@media(max-width:690px){.careers-grid{grid-template-columns:1fr;gap:26px}}
+@media(max-width:900px){.header{flex-wrap:wrap;padding-block:12px;gap:12px}nav{flex-wrap:wrap}.careers-grid{grid-template-columns:1fr;gap:34px}}
+@media(max-width:690px){.careers-grid{gap:26px}}
 .careers-backdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#1b3847;stroke-width:1.6}
 .careers-backdrop circle{fill:#2a4a59;stroke:none}
 .careers-backdrop .sweep{stroke:#ffd597;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:22 178;opacity:0;filter:drop-shadow(0 0 3px #f2b365);animation:careers-sweep 16s linear var(--delay) infinite}
@@ -192,8 +192,8 @@ footer{background:var(--dark);color:var(--white)}
 .careers .steps li>span{color:var(--amber)}
 .careers .steps p{color:#d1dce1}
 @media(prefers-reduced-motion:reduce){.careers-backdrop .sweep,.careers-photo img{animation:none}}
-/* Phones get the plain steps list and a still backdrop, so nothing moves without a pause button. */
-@media(max-width:690px){.careers-visual{display:none}.careers-steps{display:block;padding:22px 20px 24px;background:#142e3c;border:1px solid #4e6874}.careers-backdrop .sweep{animation:none}}
+/* Below 900px the map's labels shrink to 8–11px, so phones and tablets get the plain steps list. The backdrop stays still: the pause button is in the map. */
+@media(max-width:900px){.careers-visual{display:none}.careers-steps{display:block;padding:22px 20px 24px;background:#142e3c;border:1px solid #4e6874}.careers-backdrop .sweep{animation:none}}
 .contact-intro>p:not(.eyebrow){margin-top:18px;max-width:40ch;color:var(--muted)}
 .contact-intro .contact-card{margin-top:28px}
 .quote-form{min-width:0;padding:27px;background:var(--white);border:1px solid var(--line);color:var(--ink)}
@@ -409,7 +409,7 @@ footer{background:var(--dark);color:var(--white)}
 .application-received .text-button{padding:0}
 .received-icon{width:52px;height:52px;background:var(--amber)}
 .hp{position:absolute;left:-9999px;height:0;width:0;overflow:hidden}
-@media(max-width:900px) and (min-width:691px){.form-grid{grid-template-columns:1fr}}
+@media(max-width:900px) and (min-width:691px){:is(.contact,.reviews) .form-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.form-grid{grid-template-columns:1fr}.quote-form{padding:20px}}
 .reviews{background:var(--white);scroll-margin-top:12px}
 .reviews-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
@@ -514,4 +514,11 @@ footer{background:var(--dark);color:var(--white)}
 @media screen and (prefers-reduced-motion:no-preference){
   .team-option{transition:background-color .15s}
   .team-next{animation:wf-in .32s cubic-bezier(.2,.7,.2,1)}
+}
+/* Touch screens: iOS zooms into any field under 16px when tapped, and fingers need bigger targets than a mouse. */
+@media(pointer:coarse){
+  .form-field :is(input,select,textarea),.quote-date-trigger{font-size:1rem}
+  nav{row-gap:0}
+  nav a,.footer-links a{padding-block:10px}
+  .hero-visual .route-toggle{padding:8px 12px}
 }
