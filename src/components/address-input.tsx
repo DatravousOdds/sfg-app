@@ -86,6 +86,8 @@ export function AddressInput({ cities = false, ...props }: Props) {
         onChange={(event) => {
           setText(event.target.value);
           setOpen(true);
+          // A highlight from before this keystroke would let Enter pick a row they've typed past.
+          setActive(-1);
         }}
         onKeyDown={onKeyDown}
         onBlur={() => setOpen(false)}
