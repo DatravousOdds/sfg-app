@@ -23,6 +23,20 @@ test("cities drop the ZIP Geoapify sometimes adds; ZIP codes keep it", () => {
   ]);
 });
 
+test("named places lead with their name; a name that only repeats the city is ignored", () => {
+  assert.deepEqual(toSuggestions([{ result_type: "amenity", name: "Port of Houston", city: "Houston", state_code: "TX" }]), [
+    { main: "Port of Houston", sub: "Houston, TX", value: "Port of Houston, Houston, TX" },
+  ]);
+  assert.deepEqual(toSuggestions([{ result_type: "amenity", name: "Houston, TX", street: "Elder Street", city: "Houston", state_code: "TX", postcode: "77002" }]), [
+    { main: "Elder Street", sub: "Houston, TX", value: "Elder Street, Houston, TX" },
+  ]);
+});
+
+test("a street with no house number is listed once, without the ZIP codes it runs through", () => {
+  const segments = ["75201", "75202", "75204"].map((postcode) => ({ result_type: "street", street: "Ross Avenue", city: "Dallas", state_code: "TX", postcode }));
+  assert.deepEqual(toSuggestions(segments), [{ main: "Ross Avenue", sub: "Dallas, TX", value: "Ross Avenue, Dallas, TX" }]);
+});
+
 test("skips counties and repeats, and stops at the limit", () => {
   const county = { result_type: "county", state_code: "TX" };
   const cities = ["Austin", "Waco", "Tyler", "Plano", "Frisco", "Allen"].map((city) => ({ result_type: "city", city, state_code: "TX" }));
