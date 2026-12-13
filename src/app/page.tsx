@@ -245,7 +245,7 @@ export default function HomePage() {
               <ol>
                 {DRIVER_STEPS.map((step, i) => (
                   <li key={step.title}>
-                    <span>{`0${i + 1}`}</span>
+                    <span>{`0${i + 1}`}</span>{" "}
                     <strong>{step.title}</strong>
                   </li>
                 ))}
