@@ -26,7 +26,7 @@ export function AddressInput({ cities = false, ...props }: Props) {
     const query = text.trim();
     if (query.length < 3) return;
     const controller = new AbortController();
-    // Waits for a pause in typing, so a lookup isn't spent on every letter.
+    // Waits for a pause in typing. An average typist leaves ~300 ms between keys, so less than this spends a lookup on nearly every letter.
     const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ text: query, ...(cities && { type: "city" }) });
@@ -38,7 +38,7 @@ export function AddressInput({ cities = false, ...props }: Props) {
       } catch {
         // Cancelled by newer typing, or offline: the field still takes whatever they type.
       }
-    }, 250);
+    }, 400);
     return () => {
       clearTimeout(timer);
       controller.abort();
