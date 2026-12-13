@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 
-type TurnstileOptions = { sitekey: string; appearance: "interaction-only"; theme: "light" };
+type TurnstileOptions = { sitekey: string; appearance: "interaction-only"; theme: "light"; size: "normal" | "compact" };
 
 declare global {
   interface Window {
@@ -23,10 +23,14 @@ export function Turnstile() {
 
   useEffect(() => {
     const container = box.current;
+    // The normal challenge is 300px wide, wider than the forms on phones under ~400px.
+    // Set before the script runs: next/script only adds it after hydration.
+    const size = matchMedia("(max-width: 400px)").matches ? "compact" : "normal";
+    if (container) container.dataset.size = size;
     // The script only renders boxes that exist when it loads. Render one mounted later,
     // such as the form that comes back after "Send another application".
     if (siteKey && container && window.turnstile && !container.childElementCount) {
-      window.turnstile.render(container, { sitekey: siteKey, appearance: "interaction-only", theme: "light" });
+      window.turnstile.render(container, { sitekey: siteKey, appearance: "interaction-only", theme: "light", size });
     }
     return () => {
       if (container?.childElementCount) window.turnstile?.remove(container);

@@ -1,21 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { AddressInput } from "@/components/address-input";
 import { QuoteDatePicker } from "@/components/quote-date-picker";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
+import { quoteServices } from "@/lib/quote-services";
 import { saveQuote } from "@/lib/quotes";
-
-const services = [
-  "Dedicated box trucks",
-  "Dry vans",
-  "Flatbeds",
-  "Trailer rentals",
-  "Trailer leasing",
-  "Power-only moves",
-  "Other / help choosing",
-];
 
 const inbox = "info@shipsfg.com";
 
@@ -110,8 +102,8 @@ export function QuoteForm() {
   }
 
   return (
-    <form className="quote-form wf" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
-      <h3 id="quote-form-title">Let’s plan your next move.</h3>
+    <form id="quote-form" className="quote-form wf" onSubmit={onSubmit} aria-labelledby="quote-form-title" noValidate={false}>
+      <h3 id="quote-form-title" tabIndex={-1}>Let’s plan your next move.</h3>
       <p className="form-intro">Complete the details below and our team will follow up. Fields marked * are required.</p>
       <div className="hp" aria-hidden="true">
         {/* Not "company…": Chrome autofill fills that with the Company field and the quote reads as spam. */}
@@ -139,18 +131,18 @@ export function QuoteForm() {
           <label htmlFor="quote-service">Service needed *</label>
           <select id="quote-service" name="service" required defaultValue="">
             <option value="">Select a service</option>
-            {services.map((service) => (
+            {quoteServices.map((service) => (
               <option key={service}>{service}</option>
             ))}
           </select>
         </div>
         <div className="form-field">
           <label htmlFor="quote-pickup">Pickup or rental location</label>
-          <input id="quote-pickup" name="pickup" placeholder="City, state" maxLength={160} />
+          <AddressInput id="quote-pickup" name="pickup" placeholder="Street address, city, or ZIP" maxLength={160} />
         </div>
         <div className="form-field">
           <label htmlFor="quote-delivery">Delivery location</label>
-          <input id="quote-delivery" name="delivery" placeholder="City, state, if applicable" maxLength={160} />
+          <AddressInput id="quote-delivery" name="delivery" placeholder="Address, city, or ZIP, if applicable" maxLength={160} />
         </div>
         <QuoteDatePicker id="quote-pickup-date" label="Pickup date" value={pickupDate} onChange={changePickupDate} />
         <QuoteDatePicker

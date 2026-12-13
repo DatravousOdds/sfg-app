@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ChatAssistant } from "@/components/chat-assistant";
 import { FreightMap } from "@/components/freight-map";
+import { Container, Truck } from "lucide-react";
+import type { QuoteService } from "@/lib/quote-services";
+import { ServiceQuoteLink } from "@/components/service-quote-link";
 import { QuoteForm } from "@/components/quote-form";
 import { ReviewForm } from "@/components/review-form";
 import { Waterfall } from "@/components/waterfall";
@@ -23,13 +26,10 @@ const organization = {
 };
 
 const services = [
-  ["01", "Dedicated box trucks", "Arrange dedicated box truck service for palletized freight, local deliveries, and recurring routes."],
-  ["02", "Dry vans", "Coordinate enclosed trailer transportation for general freight across local, regional, and long-distance routes."],
-  ["03", "Flatbeds", "Find open-deck options for building materials, equipment, and freight that needs flexible loading access."],
-  ["04", "Trailer rentals", "Discuss short-term trailer needs, including equipment type, location, and the rental period that fits your plans."],
-  ["05", "Trailer leasing", "Explore longer-term trailer arrangements for ongoing projects and changing business needs."],
-  ["06", "Power-only moves", "Arrange a tractor and driver when you already have a trailer that needs to move."],
-];
+  { title: "Box Trucks", service: "Dedicated box trucks", icon: Truck, copy: "Dedicated trucks for palletized freight, local deliveries, and recurring routes." },
+  { title: "Dry Vans", service: "Dry vans", icon: Container, copy: "Enclosed trailers for general freight on local, regional, and long-distance routes." },
+  { title: "Flatbeds", service: "Flatbeds", icon: Truck, copy: "Open-deck capacity for equipment, building materials, and freight that needs flexible loading." },
+] satisfies { title: string; service: QuoteService; icon: typeof Truck; copy: string }[];
 
 function Arrow() {
   return (
@@ -93,16 +93,31 @@ export default function HomePage() {
             <h2 className="wf">Find the right fit<br />for your load.</h2>
             <p className="wf">From freight transportation across all 50 states to trailer rentals and leasing, our team helps you find the right fit. Tell us what you need and when you need it.</p>
           </div>
-          <div className="service-list">
-            {services.map(([number, title, copy]) => (
-              <article key={number} className="wf">
-                <span className="service-number">{number}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{copy}</p>
-                </div>
+          <div className="service-cards wf">
+            {services.map(({ title, service, icon: Icon, copy }) => (
+              <article className="service-card" key={service}>
+                <span className="service-icon"><Icon size={24} aria-hidden="true" /></span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+                <ServiceQuoteLink service={service} className="service-card-link">
+                  Request a quote <Arrow />
+                </ServiceQuoteLink>
               </article>
             ))}
+            <article className="service-card">
+              <span className="service-icon"><Container size={24} aria-hidden="true" /></span>
+              <h3>Trailers</h3>
+              <p>Short-term rentals and longer-term leasing to suit your project and schedule.</p>
+              <div className="trailer-quote-links">
+                <ServiceQuoteLink service="Trailer rentals" className="service-card-link">
+                  Rental quote <Arrow />
+                </ServiceQuoteLink>
+                <ServiceQuoteLink service="Trailer leasing">Leasing quote <Arrow /></ServiceQuoteLink>
+              </div>
+            </article>
+            <ServiceQuoteLink service="Power-only moves" className="power-only-quote">
+              Request a power-only quote <Arrow />
+            </ServiceQuoteLink>
           </div>
         </section>
 

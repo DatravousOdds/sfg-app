@@ -51,6 +51,7 @@ export default function PrivacyPage() {
           <li><strong>Resend</strong> sends us an email with the details of each quote request and job application, with the résumé attached, and sends you the link to post your review on Google.</li>
           <li><strong>tawk.to</strong> runs the live chat and keeps chat conversations.</li>
           <li><strong>Cloudflare Turnstile</strong> checks that quote requests, job applications and reviews come from a person, not a bot.</li>
+          <li><strong>Geoapify</strong> suggests addresses as you type a location. It receives only the text you type in that field, sent from our server.</li>
           <li><strong>Netlify</strong> hosts this website.</li>
         </ul>
         <p>These companies handle the information only to provide their service to us. We don’t share it with anyone else unless the law requires it.</p>
