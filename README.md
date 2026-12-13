@@ -12,6 +12,10 @@ npm run dev
 npm test
 ```
 
+## Drivers
+
+Drivers and carriers don't use the Join Our Team form. The homepage Drivers section and `/drivers` explain the outside onboarding packet and link to it. The link and the packet's four steps live in [`src/lib/drivers.ts`](src/lib/drivers.ts); update them there if the packet changes. Have the business confirm the page's wording (that the team reaches out after a packet, the direct-deposit line, the equipment list) before launch.
+
 ## Quote requests and job applications
 
 The quote form and the Join Our Team form save to Supabase. If a save fails or Supabase is not connected, the visitor gets an email draft to the brokerage instead.

@@ -508,27 +508,47 @@ footer{background:var(--dark);color:var(--white)}
 .hero-copy>:nth-child(3),.hero-visual{--i:2}
 .hero-copy>:nth-child(4){--i:3}
 @keyframes wf-in{from{opacity:0;transform:translateY(18px)}}
-/* Join Our Team: office applicants fill out the form, drivers go to the onboarding packet. */
-.quote-form .team-pick{margin-top:20px}
-.team-pick legend{padding:0;font-size:.95rem;font-weight:650}
-.team-pick+.form-note{margin-top:20px}
-.team-options{margin-top:10px;border:1px solid #a9aca4;background:#fff}
-.team-option{position:relative;display:flex;gap:14px;align-items:flex-start;padding:16px;cursor:pointer}
-.team-option+.team-option{border-top:1px solid var(--line)}
-.team-option:hover{background:#faf5ec}
-.team-option:has(input:checked){background:#fdf3e4;box-shadow:inset 0 0 0 2px #875216}
-.team-option:has(input:focus-visible){z-index:1;outline:3px solid #875216;outline-offset:2px}
-.team-option input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:#875216;cursor:pointer}
-.team-option strong{display:block}
-.team-option span span{display:block;margin-top:2px;color:var(--muted);font-size:.85rem}
-.team-next{margin-top:24px}
-.team-next>.form-intro{margin-top:0}
-.driver-title{font-size:1.05rem;font-weight:700}
-.driver-title+.form-note{margin-top:6px;font-size:.9rem;max-width:46ch}
-@media screen and (prefers-reduced-motion:no-preference){
-  .team-option{transition:background-color .15s}
-  .team-next{animation:wf-in .32s cubic-bezier(.2,.7,.2,1)}
-}
+/* Drivers (homepage section, /drivers, the careers form's pointer). Drivers sign up on the outside onboarding packet, not the job form. */
+nav .status-dot{margin-right:3px;vertical-align:1px}
+.drivers h2 em{color:var(--amber)}
+.drivers-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.driver-perks{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;font-size:.9rem;color:#d1dce1}
+.driver-perks li{display:flex;gap:14px;align-items:flex-start}
+.driver-perks li>span:first-child{flex:none;width:36px;height:36px;display:grid;place-items:center;background:#1f3d4c;color:var(--amber)}
+.driver-perks strong{display:block;font-size:.95rem;color:var(--white)}
+.driver-path{position:relative;background:#142e3c;border:1px solid #4e6874}
+.driver-path:hover,.driver-path:focus-within{border-color:var(--amber)}
+.driver-path-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:22px 24px 0;font-size:.82rem;color:#d1dce1}
+.driver-path-head .eyebrow{margin:0}
+.driver-path>svg{display:block;width:100%;height:auto}
+.driver-path ol{list-style:none;margin:0;padding:0 24px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 24px}
+.driver-path li{border-top:1px solid #4e6874;padding-top:10px}
+.driver-path li span{font-size:.75rem;font-weight:750;color:var(--amber)}
+.driver-path li strong{display:block;font-size:.95rem}
+.driver-path-link{display:flex;justify-content:space-between;gap:12px;padding:14px 24px;border-top:1px solid #4e6874;font-size:.9rem;font-weight:750;color:var(--amber)}
+.driver-path-link::after{position:absolute;inset:0;content:""}
+.drivers-skip{align-self:center;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.hero-copy>p.packet-note{margin-top:14px;font-size:.82rem;color:#b9c8ce}
+.drivers-photo img{display:block;width:100%;height:clamp(220px,30vw,380px);object-fit:cover;object-position:50% 62%;filter:saturate(.78)}
+.driver-cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:32px}
+.driver-cards .service-card:hover{border-color:var(--line);background:var(--white)}
+.drivers-lede{margin-top:16px;max-width:56ch;color:var(--muted)}
+.driver-steps{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.driver-tip{display:flex;gap:12px;align-items:flex-start;margin-top:30px;padding:14px 16px;background:var(--white);border:1px solid var(--line)}
+.driver-tip svg,.driver-docs li svg{flex:none;margin-top:2px;color:#875216}
+.driver-docs{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.driver-docs ul{list-style:none;margin:0;padding:0;background:var(--white);border:1px solid var(--line)}
+.driver-docs li{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;font-size:.88rem;color:var(--muted)}
+.driver-docs li+li{border-top:1px solid #ebe6da}
+.driver-docs strong,.driver-pointer strong{display:block;font-size:.95rem;color:var(--ink)}
+.drivers-contact{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+.driver-pointer{display:flex;gap:14px;align-items:center;margin-top:18px;padding:14px 16px;background:#fdf3e4;border:1px solid #e3c697;font-size:.88rem;color:var(--muted)}
+.driver-pointer:hover{background:#fbe9cf}
+.driver-pointer .service-icon{width:38px;height:38px;margin:0}
+.driver-pointer>span:last-child{margin-left:auto;font-weight:750;color:#75471b}
+.driver-pointer+.form-intro{margin-top:22px}
+@media(max-width:900px){.drivers-grid{grid-template-columns:1fr;gap:34px}}
+@media(max-width:690px){.driver-docs{grid-template-columns:1fr;gap:24px}}
 /* Touch screens: iOS zooms into any field under 16px when tapped, and fingers need bigger targets than a mouse. */
 @media(pointer:coarse){
   .form-field :is(input,select,textarea),.quote-date-trigger{font-size:1rem}
