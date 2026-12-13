@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AddressInput } from "@/components/address-input";
 import { QuoteDatePicker } from "@/components/quote-date-picker";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL } from "@/lib/application-rules";
@@ -146,11 +147,11 @@ export function QuoteForm() {
         </div>
         <div className="form-field">
           <label htmlFor="quote-pickup">Pickup or rental location</label>
-          <input id="quote-pickup" name="pickup" placeholder="City, state" maxLength={160} />
+          <AddressInput id="quote-pickup" name="pickup" placeholder="Street address, city, or ZIP" maxLength={160} />
         </div>
         <div className="form-field">
           <label htmlFor="quote-delivery">Delivery location</label>
-          <input id="quote-delivery" name="delivery" placeholder="City, state, if applicable" maxLength={160} />
+          <AddressInput id="quote-delivery" name="delivery" placeholder="Address, city, or ZIP, if applicable" maxLength={160} />
         </div>
         <QuoteDatePicker id="quote-pickup-date" label="Pickup date" value={pickupDate} onChange={changePickupDate} />
         <QuoteDatePicker

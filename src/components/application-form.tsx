@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AddressInput } from "@/components/address-input";
 import { Turnstile, takeToken } from "@/components/turnstile";
 import { EMAIL, FIELDS, LIMITS, RESUME_ACCEPT, applicationLines, checkResume, type ApplicationField } from "@/lib/application-rules";
 import { shortenForDraft } from "@/lib/draft";
@@ -140,7 +141,7 @@ export function ApplicationForm() {
             </div>
             <div className="form-field">
               <label htmlFor="application-location">Location</label>
-              <input id="application-location" name="location" placeholder="City, state" maxLength={LIMITS.location} />
+              <AddressInput cities id="application-location" name="location" placeholder="City, state" maxLength={LIMITS.location} />
             </div>
           </div>
         </fieldset>
